@@ -26,9 +26,6 @@ function pointer(x: number, y: number): CanvasPointer {
   const point = new Vector(x, y);
   return {canvasPoint: point, worldPoint: point, imageCenteredPoint: point, imagePoint: point};
 }
-function box(x: number, y: number): Rectangle {
-  return Rectangle.fromTopLeft(new Vector(x, y), 32, 32);
-}
 function setup() {
   const onChange = vi.fn();
   const context: CanvasModeContext = {
@@ -52,22 +49,64 @@ function setup() {
 describe('ImageComparisonMode', () => {
   it('places undetected squares on opposite sides of the photo center', () => {
     const {mode, onChange} = setup();
-    expect(mode.getRegions()).toEqual([box(468, 234), box(500, 234)]);
+    expect(mode.getRegions()).toEqual([
+      Rectangle.square(468, 234, 32),
+      Rectangle.square(500, 234, 32),
+    ]);
+    expect(onChange).toHaveBeenLastCalledWith([null, null]);
+    const first = mode.startDrag(pointer(480, 250))!;
+    first.move(pointer(180, 250));
+    first.end();
+    expect(onChange).toHaveBeenLastCalledWith([Rectangle.square(168, 234, 32), null]);
+    const second = mode.startDrag(pointer(516, 250))!;
+    second.move(pointer(616, 250));
+    second.end();
     expect(onChange).toHaveBeenLastCalledWith(mode.getRegions());
   });
 
   it.each([0, 1] as const)('keeps detected square %s and centers the missing square', index => {
     const {context} = setup();
-    const detected = box(100, 100);
+    const detected = Rectangle.square(100, 100, 32);
+    const onChange = vi.fn();
     const mode = new ImageComparisonMode({
-      onChange: vi.fn(),
+      onChange,
       getInitialRegions: () => (index === 0 ? [detected, null] : [null, detected]),
     });
     mode.activate(context);
     mode.onImagesLoaded();
+    expect(onChange).toHaveBeenLastCalledWith(index === 0 ? [detected, null] : [null, detected]);
     expect(mode.getRegions()).toEqual(
-      index === 0 ? [detected, box(500, 234)] : [box(468, 234), detected]
+      index === 0
+        ? [detected, Rectangle.square(500, 234, 32)]
+        : [Rectangle.square(468, 234, 32), detected]
     );
+  });
+
+  it('only submits a missing square after a completed drag that moves it', () => {
+    const {context} = setup();
+    const onChange = vi.fn();
+    const mode = new ImageComparisonMode({
+      onChange,
+      getInitialRegions: () => [Rectangle.square(100, 100, 32), null],
+    });
+    mode.activate(context);
+    mode.onImagesLoaded();
+    const detected = mode.startDrag(pointer(116, 116))!;
+    detected.move(pointer(216, 116));
+    detected.end();
+    expect(onChange).toHaveBeenLastCalledWith([Rectangle.square(200, 100, 32), null]);
+    mode.startDrag(pointer(516, 250))!.end();
+    const cancelled = mode.startDrag(pointer(516, 250))!;
+    cancelled.move(pointer(616, 250));
+    cancelled.cancel();
+    expect(onChange).toHaveBeenCalledTimes(2);
+    const placed = mode.startDrag(pointer(516, 250))!;
+    placed.move(pointer(616, 250));
+    placed.end();
+    expect(onChange).toHaveBeenLastCalledWith([
+      Rectangle.square(200, 100, 32),
+      Rectangle.square(600, 234, 32),
+    ]);
   });
 
   it('moves a square from anywhere inside it, including its edge, without resizing', () => {
@@ -75,7 +114,10 @@ describe('ImageComparisonMode', () => {
     const drag = mode.startDrag(pointer(468, 250))!;
     drag.move(pointer(134, 250));
     drag.end();
-    expect(mode.getRegions()).toEqual([box(134, 234), box(500, 234)]);
+    expect(mode.getRegions()).toEqual([
+      Rectangle.square(134, 234, 32),
+      Rectangle.square(500, 234, 32),
+    ]);
   });
   it('cancels a move and preserves selections across activation until the next photo', () => {
     const {mode, context} = setup();
@@ -87,9 +129,12 @@ describe('ImageComparisonMode', () => {
     canceled.cancel();
     mode.deactivate();
     mode.activate(context);
-    expect(mode.getRegions()[0]).toEqual(box(0, 0));
+    expect(mode.getRegions()[0]).toEqual(Rectangle.square(0, 0, 32));
     mode.onImagesLoaded();
-    expect(mode.getRegions()).toEqual([box(468, 234), box(500, 234)]);
+    expect(mode.getRegions()).toEqual([
+      Rectangle.square(468, 234, 32),
+      Rectangle.square(500, 234, 32),
+    ]);
     context.getImages = () => [];
     mode.onImagesLoaded();
     expect(mode.getRegions()).toEqual([null, null]);
@@ -97,7 +142,7 @@ describe('ImageComparisonMode', () => {
   it('loads automatic selections when an image is loaded', () => {
     const {context} = setup();
     const image = {width: 1000, height: 500} as ImageBitmap;
-    const regions = [box(100, 100), box(400, 100)] as const;
+    const regions = [Rectangle.square(100, 100, 32), Rectangle.square(400, 100, 32)] as const;
     const getInitialRegions = vi.fn(() => regions);
     const mode = new ImageComparisonMode({onChange: vi.fn(), getInitialRegions});
     context.getImages = () => [image];
@@ -112,14 +157,14 @@ describe('ImageComparisonMode', () => {
     context.getImages = () => [{width: 1000, height: 500} as ImageBitmap];
     const mode = new ImageComparisonMode({
       onChange: vi.fn(),
-      getInitialRegions: () => [box(100, 100), box(400, 100)],
+      getInitialRegions: () => [Rectangle.square(100, 100, 32), Rectangle.square(400, 100, 32)],
     });
     mode.activate(context);
     mode.onImagesLoaded();
     const drag = mode.startDrag(pointer(410, 110))!;
     drag.move(pointer(510, 210));
     drag.end();
-    expect(mode.getRegions()[1]).toEqual(box(500, 200));
+    expect(mode.getRegions()[1]).toEqual(Rectangle.square(500, 200, 32));
   });
   it('grabs a square within a touch radius that grows as the photo zooms out', () => {
     const {context, mode} = setup();
@@ -128,13 +173,19 @@ describe('ImageComparisonMode', () => {
     const drag = mode.startDrag(pointer(440, 250))!;
     drag.move(pointer(340, 250));
     drag.end();
-    expect(mode.getRegions()).toEqual([box(368, 234), box(500, 234)]);
+    expect(mode.getRegions()).toEqual([
+      Rectangle.square(368, 234, 32),
+      Rectangle.square(500, 234, 32),
+    ]);
   });
   it('grabs the square with the nearest center when both are within reach', () => {
     const {mode} = setup();
     const drag = mode.startDrag(pointer(502, 250))!;
     drag.move(pointer(602, 250));
     drag.end();
-    expect(mode.getRegions()).toEqual([box(468, 234), box(600, 234)]);
+    expect(mode.getRegions()).toEqual([
+      Rectangle.square(468, 234, 32),
+      Rectangle.square(600, 234, 32),
+    ]);
   });
 });

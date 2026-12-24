@@ -27,13 +27,22 @@ import {
   byDate,
   byNumber,
   type ColorDefinition,
+  ColorType,
   compare,
   type CustomColorBrandDefinition,
   type CustomColorBrandSource,
+  hexToRgb,
+  isMixable,
   NEW_CUSTOM_COLOR_BRAND,
+  normalizeHex,
   rgbToHex,
   WHITE_HEX,
 } from '@eugene-khyst/artistassistapp-color-mixer';
+import {
+  getAverageColorInBox,
+  getAverageColorInCircle,
+} from '@eugene-khyst/artistassistapp-image-processing/color/average-color';
+import {isUsableWhiteReference} from '@eugene-khyst/artistassistapp-image-processing/color/swatch-regions';
 import {noop} from '@eugene-khyst/artistassistapp-image-processing/utils/function';
 import {Trans, useLingui} from '@lingui/react/macro';
 import {useQueryClient} from '@tanstack/react-query';
@@ -43,9 +52,9 @@ import {
   Col,
   Divider,
   Dropdown,
-  Flex,
   Form,
   type FormInstance,
+  type FormProps,
   Input,
   InputNumber,
   Popconfirm,
@@ -58,14 +67,17 @@ import type {AggregationColor} from 'antd/es/color-picker/color';
 import type {SliderMarks} from 'antd/es/slider';
 import {memo, useCallback, useEffect, useMemo, useRef, useState} from 'react';
 
+import {ColorSquare} from '@/components/color/chip/ColorSquare';
 import {ColorPicker} from '@/components/color/ColorPicker';
-import {ColorSquare} from '@/components/color/ColorSquare';
 import {OpacitySelect} from '@/components/color/OpacitySelect';
+import {UndertoneEditor} from '@/components/color/UndertoneEditor';
+import {WhitePointPicker} from '@/components/color/WhitePointPicker';
 import {ColorTypeSelect} from '@/components/color-set/ColorTypeSelect';
 import {CustomColorBrandSelect} from '@/components/color-set/CustomColorBrandSelect';
 import {FileSelect} from '@/components/file/FileSelect';
 import {LoadingIndicator} from '@/components/loading/LoadingIndicator';
-import {useCreateImageBitmap} from '@/hooks/useCreateImageBitmap';
+import {pickerRow} from '@/components/utils';
+import {useColorChart} from '@/hooks/useColorChart';
 import {useZoomableImageCanvas} from '@/hooks/useZoomableImageCanvas';
 import {
   ImageColorPickerEventType,
@@ -75,6 +87,7 @@ import {
 } from '@/services/canvas/mode/image-color-picker-mode';
 import {toCustomColorBrandSource} from '@/services/cloud/cloud-state';
 import {FileExtension} from '@/services/cloud/types';
+import {sortBrandUndertonesByLightness} from '@/services/color/custom-color';
 import {useAppStore} from '@/stores/app-store';
 import {maxOf} from '@/utils/array';
 
@@ -95,26 +108,33 @@ const formInitialValues: CustomColorBrandSource = {
 
 function applyColor(
   form: FormInstance<CustomColorBrandSource>,
-  editFromIndex: number | null,
-  setEditFromIndex: (value: number | null) => void,
+  target: EditTarget | null,
+  setTarget: (value: EditTarget | null) => void,
   scrollToColor: (index: number) => void,
-  hex: string
+  pickedHex: string
 ): void {
+  const hex = normalizeHex(pickedHex);
   const colors = form.getFieldValue('colors') as Partial<ColorDefinition>[];
-  if (editFromIndex !== null && editFromIndex < colors.length) {
-    const newColors = [...colors];
-    newColors[editFromIndex] = {...newColors[editFromIndex], hex: hex.toUpperCase()};
-    form.setFieldValue('colors', newColors);
-    const nextIdx = editFromIndex + 1;
-    const exitEditMode = nextIdx >= newColors.length;
-    setEditFromIndex(exitEditMode ? null : nextIdx);
-    scrollToColor(exitEditMode ? editFromIndex : nextIdx);
+  if (target && target.index < colors.length) {
+    const {index, mode} = target;
+    const undertonesPath: ['colors', number, 'undertones'] = ['colors', index, 'undertones'];
+    if (mode === 'undertones') {
+      form.setFieldValue(undertonesPath, [...(colors[index]?.undertones ?? []), hex]);
+      void form.validateFields([undertonesPath]);
+      scrollToColor(index);
+      return;
+    }
+    form.setFieldValue(['colors', index, 'hex'], hex);
+    void form.validateFields([undertonesPath]);
+    const next = index + 1;
+    setTarget(next < colors.length ? {index: next, mode} : null);
+    scrollToColor(Math.min(next, colors.length - 1));
   } else {
     form.setFieldValue('colors', [
       ...colors,
       {
         id: colors.map(({id}) => id ?? 0).reduce((prev, curr) => Math.max(prev, curr), 0) + 1,
-        hex: hex.toUpperCase(),
+        hex,
       },
     ]);
     scrollToColor(colors.length);
@@ -125,8 +145,8 @@ function applyColor(
 interface ColorDropdownProps {
   id?: string;
   value?: string;
-  isEditTarget?: boolean;
-  onEditFromHere?: () => void;
+  isEditTarget: boolean;
+  onEditFromHere: () => void;
 }
 
 function ColorDropdown({id, value, isEditTarget, onEditFromHere}: Readonly<ColorDropdownProps>) {
@@ -138,9 +158,7 @@ function ColorDropdown({id, value, isEditTarget, onEditFromHere}: Readonly<Color
           {
             key: 'edit-from-here',
             label: <Trans>Edit from here on</Trans>,
-            onClick: () => {
-              onEditFromHere?.();
-            },
+            onClick: onEditFromHere,
           },
         ],
       }}
@@ -157,67 +175,105 @@ function ColorDropdown({id, value, isEditTarget, onEditFromHere}: Readonly<Color
   );
 }
 
+function SwatchHint({washes}: {washes: boolean}) {
+  return (
+    <Typography.Paragraph className={styles['hint']}>
+      {washes ? (
+        <Trans>
+          Use the full-strength color as your main swatch. Even one wash can help the app predict
+          mixes more accurately. For better results, add washes made with different amounts of water
+          on white paper.
+        </Trans>
+      ) : (
+        <Trans>
+          Use the full-strength color as your main swatch. Even one tint can help the app predict
+          mixes more accurately. For better results, add tints made with different amounts of white
+          paint.
+        </Trans>
+      )}
+    </Typography.Paragraph>
+  );
+}
+
 interface ColorListItemProps {
+  paintType?: ColorType;
+  hasChart: boolean;
   name: number;
-  isEditTarget: boolean;
-  onSetEditFromIndex: (index: number | null) => void;
+  editMode?: EditTarget['mode'];
+  onEdit: (target: EditTarget | null) => void;
   onRemove: (index: number) => void;
+}
+
+interface EditTarget {
+  index: number;
+  mode: 'colors' | 'undertones';
 }
 
 interface EditState {
   reloadRevision: number;
-  index: number | null;
+  target: EditTarget | null;
 }
 
 const ColorListItem = memo(function ColorListItem({
   name,
-  isEditTarget,
-  onSetEditFromIndex,
+  paintType,
+  hasChart,
+  editMode,
+  onEdit,
   onRemove,
 }: ColorListItemProps) {
   const {t} = useLingui();
-  const status = isEditTarget ? 'warning' : undefined;
+  const editingColor = editMode === 'colors';
+  const status = editingColor ? 'warning' : undefined;
 
   return (
-    <>
-      <Flex gap="small">
-        <Form.Item name={[name, 'hex']} rules={[{required: true, message: t`Required`}]}>
-          <ColorDropdown
-            isEditTarget={isEditTarget}
-            onEditFromHere={() => {
-              onSetEditFromIndex(name);
-            }}
-          />
-        </Form.Item>
-        <Form.Item name={[name, 'id']} rules={[{required: true, message: t`Required`}]}>
-          <InputNumber placeholder="ID" status={status} className={styles['colorIdInput']} />
-        </Form.Item>
-        <Form.Item name={[name, 'name']} rules={[{required: true, message: t`Required`}]}>
-          <Input placeholder={t`Name`} status={status} />
-        </Form.Item>
-        <Form.Item name={[name, 'opacity']}>
-          <OpacitySelect popupMatchSelectWidth={false} status={status} />
-        </Form.Item>
-        <Button
-          shape="circle"
-          icon={<MinusOutlined />}
-          onClick={() => {
-            onRemove(name);
+    <div className={styles['colorRow']}>
+      <Form.Item name={[name, 'hex']} rules={[{required: true, message: t`Choose a color`}]}>
+        <ColorDropdown
+          isEditTarget={editingColor}
+          onEditFromHere={() => {
+            onEdit({index: name, mode: 'colors'});
           }}
         />
-      </Flex>
-      {isEditTarget && (
+      </Form.Item>
+      <Form.Item name={[name, 'id']} rules={[{required: true, message: t`Enter an ID`}]}>
+        <InputNumber placeholder="ID" status={status} className="u-w-100" />
+      </Form.Item>
+      <Form.Item name={[name, 'name']} rules={[{required: true, message: t`Enter a name`}]}>
+        <Input placeholder={t`Name`} status={status} />
+      </Form.Item>
+      <Form.Item name={[name, 'opacity']}>
+        <OpacitySelect popupMatchSelectWidth={false} status={status} />
+      </Form.Item>
+      <Button
+        shape="circle"
+        icon={<MinusOutlined />}
+        onClick={() => {
+          onRemove(name);
+        }}
+      />
+      <UndertoneEditor
+        index={name}
+        paintType={paintType}
+        hasChart={hasChart}
+        sampling={editMode === 'undertones'}
+        onToggleSampling={() => {
+          onEdit(editMode === 'undertones' ? null : {index: name, mode: 'undertones'});
+        }}
+      />
+      {editingColor && (
         <Button
           type="primary"
+          size="small"
           onClick={() => {
-            onSetEditFromIndex(null);
+            onEdit(null);
           }}
-          className="u-mb-lg"
+          className={styles['finishEditing']}
         >
           <Trans>Finish editing</Trans>
         </Button>
       )}
-    </>
+    </div>
   );
 });
 
@@ -241,20 +297,34 @@ export function CustomColorBrandCreator() {
 
   const [form] = Form.useForm<CustomColorBrandSource>();
 
+  const type = Form.useWatch<ColorType | undefined>('type', form);
+  const paintType = type && isMixable(type) ? type : undefined;
   const selectedCustomColorBrandId = Form.useWatch<number | undefined>('id', form);
 
   const [imageFile, setImageFile] = useState<File | null>();
   const [sampleDiameter, setSampleDiameter] = useState<number>(DEFAULT_SAMPLE_DIAMETER);
+  const [pickingWhite, setPickingWhite] = useState(false);
   const [currentColor, setCurrentColor] = useState<string>(WHITE_HEX);
+  const [pickedColor, setPickedColor] = useState<string | null>(null);
   const [editState, setEditState] = useState<EditState>(() => ({
     reloadRevision: customColorBrandsReloadRevision,
-    index: null,
+    target: null,
   }));
-  const editFromIndex =
-    editState.reloadRevision === customColorBrandsReloadRevision ? editState.index : null;
-  const setEditFromIndex = useCallback(
-    (index: number | null) => {
-      setEditState({reloadRevision: customColorBrandsReloadRevision, index});
+  const {
+    imageBitmap,
+    whitePoint,
+    setWhitePoint,
+    isLoading: isImageLoading,
+  } = useColorChart(imageFile);
+  const editTarget =
+    editState.reloadRevision === customColorBrandsReloadRevision &&
+    (!!imageBitmap || editState.target?.mode !== 'undertones')
+      ? editState.target
+      : null;
+  const setEditTarget = useCallback(
+    (target: EditTarget | null) => {
+      setPickingWhite(false);
+      setEditState({reloadRevision: customColorBrandsReloadRevision, target});
     },
     [customColorBrandsReloadRevision]
   );
@@ -276,8 +346,6 @@ export function CustomColorBrandCreator() {
     return colorPickerMode;
   }, []);
 
-  const {imageBitmap, isLoading: isImageLoading} = useCreateImageBitmap(imageFile);
-
   const {ref: canvasRef, canvasMode: colorPickerMode} = useZoomableImageCanvas(
     imageColorPickerModeSupplier,
     imageBitmap,
@@ -287,19 +355,55 @@ export function CustomColorBrandCreator() {
   );
 
   useEffect(() => {
+    colorPickerMode?.setSamples(
+      whitePoint?.imageCenteredPoint
+        ? [{key: 'white', imageCenteredPoint: whitePoint.imageCenteredPoint, rgb: whitePoint.rgb}]
+        : []
+    );
+  }, [colorPickerMode, whitePoint]);
+
+  useEffect(() => {
     if (!colorPickerMode) {
       return;
     }
-    const listener = ({rgb}: PipettePointSetEvent) => {
-      const hex = rgbToHex(...rgb);
+    const listener = ({rgb, sample, imageCenteredPoint}: PipettePointSetEvent) => {
+      if (!sample) {
+        return;
+      }
+      if (pickingWhite) {
+        colorPickerMode.setPipettePoint(null);
+        const reference = getAverageColorInBox(sample);
+        if (!reference || !isUsableWhiteReference(reference)) {
+          void message.warning(t`Choose a different white area, away from shadows and glare`);
+          return;
+        }
+        setWhitePoint({imageCenteredPoint, rgb: reference});
+        setPickingWhite(false);
+        return;
+      }
+      const color = whitePoint
+        ? getAverageColorInCircle(sample, {whiteReference: whitePoint.rgb})!
+        : rgb;
+      const hex = rgbToHex(...color);
       setCurrentColor(hex);
-      applyColor(form, editFromIndex, setEditFromIndex, scrollToColor, hex);
+      applyColor(form, editTarget, setEditTarget, scrollToColor, hex);
     };
     colorPickerMode.events.subscribe(ImageColorPickerEventType.PipettePointSet, listener);
     return () => {
       colorPickerMode.events.unsubscribe(ImageColorPickerEventType.PipettePointSet, listener);
     };
-  }, [form, colorPickerMode, editFromIndex, setEditFromIndex, scrollToColor]);
+  }, [
+    form,
+    colorPickerMode,
+    editTarget,
+    setEditTarget,
+    scrollToColor,
+    pickingWhite,
+    whitePoint,
+    setWhitePoint,
+    message,
+    t,
+  ]);
 
   const latestCustomColorBrand: CustomColorBrandDefinition | undefined = useMemo(
     () =>
@@ -313,6 +417,18 @@ export function CustomColorBrandCreator() {
     [customColorBrands]
   );
 
+  const formRevisionRef = useRef(0);
+  const replaceForm = useCallback(
+    (brand?: CustomColorBrandDefinition) => {
+      formRevisionRef.current++;
+      form.resetFields();
+      if (brand) {
+        form.setFieldsValue(toCustomColorBrandSource(brand));
+      }
+    },
+    [form]
+  );
+
   // External reloads may replace the form, while in-form saves must preserve current edits.
   const prefilledReloadRevisionRef = useRef(0);
   useEffect(() => {
@@ -320,11 +436,13 @@ export function CustomColorBrandCreator() {
       return;
     }
     prefilledReloadRevisionRef.current = customColorBrandsReloadRevision;
-    form.resetFields();
-    if (latestCustomColorBrand) {
-      form.setFieldsValue(toCustomColorBrandSource(latestCustomColorBrand));
-    }
-  }, [form, latestCustomColorBrand, customColorBrandsReloadRevision]);
+    replaceForm(latestCustomColorBrand);
+  }, [replaceForm, latestCustomColorBrand, customColorBrandsReloadRevision]);
+
+  const switchBrand = (brand?: CustomColorBrandDefinition) => {
+    replaceForm(brand);
+    setEditTarget(null);
+  };
 
   const isLoading: boolean = isImageLoading || isCustomColorBrandsLoading;
 
@@ -335,6 +453,10 @@ export function CustomColorBrandCreator() {
   };
 
   const handleImageFileChange = ([file]: File[]) => {
+    setPickingWhite(false);
+    setEditState(current =>
+      current.target?.mode === 'undertones' ? {...current, target: null} : current
+    );
     setImageFile(file ?? null);
   };
 
@@ -349,9 +471,7 @@ export function CustomColorBrandCreator() {
       return;
     }
     invalidateQueries();
-    form.resetFields();
-    form.setFieldsValue(toCustomColorBrandSource(brand));
-    setEditFromIndex(null);
+    switchBrand(brand);
   };
 
   const handleSampleDiameterChange = (pipetDiameter: number) => {
@@ -359,39 +479,63 @@ export function CustomColorBrandCreator() {
     setSampleDiameter(pipetDiameter);
   };
 
+  const handleWhitePointChange = (hex: string) => {
+    const rgb = hexToRgb(hex);
+    if (!isUsableWhiteReference(rgb)) {
+      void message.warning(t`Choose a lighter color for the white point`);
+      return;
+    }
+    setPickingWhite(false);
+    setWhitePoint({rgb});
+  };
+
   const handleCurrentColorChange = (hex: string) => {
     colorPickerMode?.setPipettePoint(null);
+    setPickingWhite(false);
     setCurrentColor(hex);
-    applyColor(form, editFromIndex, setEditFromIndex, scrollToColor, hex);
+    applyColor(form, editTarget, setEditTarget, scrollToColor, hex);
+  };
+
+  const handleColorPickerOpenChange = (open: boolean) => {
+    if (!open && pickedColor) {
+      setPickedColor(null);
+      handleCurrentColorChange(pickedColor);
+    }
   };
 
   const handleFormValuesChange = (changedValues: Partial<CustomColorBrandSource>) => {
+    if (changedValues.type !== undefined) {
+      setEditTarget(null);
+    }
     if (changedValues.id !== undefined) {
-      form.resetFields();
-      setEditFromIndex(null);
-      if (changedValues.id > 0) {
-        const brand: CustomColorBrandDefinition | undefined = customColorBrands.find(
-          ({id}: CustomColorBrandDefinition) => id === changedValues.id
-        );
-        if (brand) {
-          form.setFieldsValue(toCustomColorBrandSource(brand));
-        }
-      }
+      switchBrand(
+        customColorBrands.find(({id}: CustomColorBrandDefinition) => id === changedValues.id)
+      );
     }
   };
 
   const handleCreateNewClick = () => {
-    form.resetFields();
+    switchBrand();
   };
 
   const handleSubmit = async (brand: CustomColorBrandSource) => {
-    brand = await saveCustomColorBrand(brand);
+    const submittedFormRevision = formRevisionRef.current;
+    const saved = await saveCustomColorBrand(sortBrandUndertonesByLightness(brand));
     invalidateQueries();
-    form.setFieldsValue(brand);
+    if (formRevisionRef.current === submittedFormRevision) {
+      form.setFieldValue('id', saved.id);
+      setEditTarget(null);
+    }
   };
 
-  const handleSubmitFailed = () => {
-    void message.error(<Trans>Fill in the required fields</Trans>);
+  const handleSubmitFailed: NonNullable<FormProps<CustomColorBrandSource>['onFinishFailed']> = ({
+    errorFields,
+  }) => {
+    const first = errorFields[0];
+    if (first) {
+      form.scrollToField(first.name, {behavior: 'smooth', block: 'nearest'});
+      void message.error(first.errors[0]);
+    }
   };
 
   const handleDeleteButtonClick = async () => {
@@ -399,30 +543,36 @@ export function CustomColorBrandCreator() {
     if (id) {
       await deleteCustomColorBrand(id);
       invalidateQueries();
-      form.resetFields();
-      setEditFromIndex(null);
+      switchBrand();
     }
   };
 
-  const handleExportClick = () => {
-    exportCustomColorBrandToJson(form.getFieldsValue());
+  const handleExportClick = async () => {
+    let brand: CustomColorBrandSource;
+    try {
+      brand = await form.validateFields();
+    } catch (error) {
+      handleSubmitFailed(error as Parameters<typeof handleSubmitFailed>[0]);
+      return;
+    }
+    exportCustomColorBrandToJson(sortBrandUndertonesByLightness(brand));
   };
 
   const handleRemoveColor = useCallback(
     (index: number) => {
       removeColorRef.current(index);
-      setEditFromIndex(null);
+      setEditTarget(null);
     },
-    [setEditFromIndex]
+    [setEditTarget]
   );
 
   return (
     <LoadingIndicator loading={isLoading}>
       <Row>
-        <Col xs={24} sm={12} lg={8}>
+        <Col xs={24} sm={10} md={12} lg={8}>
           <canvas ref={canvasRef} className={styles['previewCanvas']} />
         </Col>
-        <Col xs={24} sm={12} lg={16} className={styles['sidePanel']}>
+        <Col xs={24} sm={14} md={12} lg={16} className={styles['sidePanel']}>
           <Form
             name="customColorBrand"
             form={form}
@@ -431,7 +581,7 @@ export function CustomColorBrandCreator() {
             onFinish={values => void handleSubmit(values)}
             onFinishFailed={handleSubmitFailed}
             layout="vertical"
-            requiredMark="optional"
+            requiredMark={false}
             autoComplete="off"
           >
             <Row gutter={[32, 32]} className={styles['formGrid']}>
@@ -441,7 +591,7 @@ export function CustomColorBrandCreator() {
                     <Trans>Select an image that contains a color chart</Trans>
                   </Typography.Text>
 
-                  <Space>
+                  <Space wrap>
                     <FileSelect onChange={handleImageFileChange} showUseCopiedImage>
                       <Trans>Select image</Trans>
                     </FileSelect>
@@ -454,7 +604,35 @@ export function CustomColorBrandCreator() {
                     </FileSelect>
                   </Space>
 
+                  {imageBitmap && (
+                    <>
+                      <Form.Item
+                        {...pickerRow}
+                        label={<Trans>White point</Trans>}
+                        tooltip={
+                          <Trans>White balance applies to new samples from this photo</Trans>
+                        }
+                      >
+                        <WhitePointPicker
+                          value={whitePoint ? rgbToHex(...whitePoint.rgb) : WHITE_HEX}
+                          picking={pickingWhite}
+                          onPickingChange={setPickingWhite}
+                          onChange={handleWhitePointChange}
+                        />
+                      </Form.Item>
+                      {pickingWhite && (
+                        <div role="status">
+                          <Trans>
+                            Choose a blank area of white paper in the photo, away from shadows and
+                            glare
+                          </Trans>
+                        </div>
+                      )}
+                    </>
+                  )}
+
                   <Form.Item
+                    {...pickerRow}
                     label={<Trans>Diameter</Trans>}
                     tooltip={
                       <Trans>
@@ -462,7 +640,6 @@ export function CustomColorBrandCreator() {
                         average color of the pixels within the area.
                       </Trans>
                     }
-                    className="u-mb-0"
                   >
                     <Slider
                       value={sampleDiameter}
@@ -470,15 +647,30 @@ export function CustomColorBrandCreator() {
                       min={MIN_COLOR_PICKER_DIAMETER}
                       max={MAX_SAMPLE_DIAMETER}
                       marks={SAMPLE_DIAMETER_SLIDER_MARKS}
+                      className="u-slider-compact"
                     />
                   </Form.Item>
 
-                  <Form.Item label={<Trans>Color</Trans>} className="u-mb-0">
+                  <Form.Item
+                    {...pickerRow}
+                    label={
+                      editTarget?.mode === 'undertones' ? (
+                        paintType === ColorType.WatercolorPaint ? (
+                          <Trans>Wash</Trans>
+                        ) : (
+                          <Trans>Tint</Trans>
+                        )
+                      ) : (
+                        <Trans>Color</Trans>
+                      )
+                    }
+                  >
                     <ColorPicker
-                      value={currentColor}
+                      value={pickedColor ?? currentColor}
                       onChangeComplete={(color: AggregationColor) => {
-                        handleCurrentColorChange(color.toHexString());
+                        setPickedColor(color.toHexString());
                       }}
+                      onOpenChange={handleColorPickerOpenChange}
                       showText
                       disabledAlpha
                     />
@@ -488,6 +680,7 @@ export function CustomColorBrandCreator() {
 
                   <Form.Item
                     name="id"
+                    className="u-mb-0"
                     label={<Trans>Color brand</Trans>}
                     rules={[{required: true, message: t`Select a color brand`}]}
                   >
@@ -499,6 +692,7 @@ export function CustomColorBrandCreator() {
 
                   <Form.Item
                     name="type"
+                    className="u-mb-0"
                     label={<Trans>Art medium</Trans>}
                     rules={[{required: true, message: t`Select an art medium`}]}
                   >
@@ -507,6 +701,7 @@ export function CustomColorBrandCreator() {
 
                   <Form.Item
                     name="name"
+                    className="u-mb-0"
                     label={<Trans>Name</Trans>}
                     rules={[{required: true, message: t`Enter a name`}]}
                   >
@@ -541,7 +736,10 @@ export function CustomColorBrandCreator() {
                             <Trans>Delete</Trans>
                           </Button>
                         </Popconfirm>
-                        <Button icon={<DownloadOutlined />} onClick={handleExportClick}>
+                        <Button
+                          icon={<DownloadOutlined />}
+                          onClick={() => void handleExportClick()}
+                        >
                           <Trans>Export to file</Trans>
                         </Button>
                       </>
@@ -549,7 +747,7 @@ export function CustomColorBrandCreator() {
                   </Space>
                 </Space>
               </Col>
-              <Col xs={24} lg={12}>
+              <Col xs={24} lg={12} className={styles['colorList']}>
                 <Form.List
                   name="colors"
                   rules={[
@@ -569,12 +767,19 @@ export function CustomColorBrandCreator() {
                     removeColorRef.current = remove;
                     return (
                       <>
+                        {!!paintType && (
+                          <SwatchHint washes={paintType === ColorType.WatercolorPaint} />
+                        )}
                         {fields.map(field => (
                           <ColorListItem
                             key={field.key}
                             name={field.name}
-                            isEditTarget={field.name === editFromIndex}
-                            onSetEditFromIndex={setEditFromIndex}
+                            paintType={paintType}
+                            hasChart={!!imageBitmap}
+                            editMode={
+                              field.name === editTarget?.index ? editTarget.mode : undefined
+                            }
+                            onEdit={setEditTarget}
                             onRemove={handleRemoveColor}
                           />
                         ))}

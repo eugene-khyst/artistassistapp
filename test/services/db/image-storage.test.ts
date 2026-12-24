@@ -16,7 +16,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-import {type ColorMixture, ColorType} from '@eugene-khyst/artistassistapp-color-mixer';
+import {type ColorMixture, ColorType, RHO_SIZE} from '@eugene-khyst/artistassistapp-color-mixer';
 import {strFromU8, strToU8, unzipSync, zipSync} from 'fflate';
 import {deleteDB, type IDBPDatabase, openDB} from 'idb';
 import {afterAll, beforeEach, describe, expect, it, vi} from 'vitest';
@@ -89,7 +89,7 @@ function colorMixture(id: number, key: string, imageFileDigest?: string): ColorM
     tintRgb: [10, 20, 30],
     consistency: [1, 1],
     layerRgb: [10, 20, 30],
-    layerRho: [],
+    layerRho: new Float64Array(RHO_SIZE).fill(0.2),
     imageFileDigest,
     date: new Date('2026-01-01T00:00:00.000Z'),
   };
@@ -153,6 +153,7 @@ async function openLegacyMigrationDatabase(): Promise<{
     '004-image-metadata',
     '005-style-image',
     '007-custom-brands-is-white',
+    '008-custom-brands-rebuild-reflectance',
   ]) {
     await db.add('migrations', {name: migrationName, appliedAt: new Date()});
   }
@@ -489,6 +490,26 @@ describe('local image storage', () => {
 });
 
 describe('ZIP backup', () => {
+  it('preserves custom tints and rebuilds their coefficients', async () => {
+    const state = cloudState();
+    state.customBrands.push({
+      id: 7,
+      type: ColorType.OilPaint,
+      name: 'Paints',
+      colors: [{id: 1, name: 'Red', hex: 'FF0000', undertones: ['FFC0C0', 'FF8080']}],
+    });
+    await replaceLocalStateFromZip(state, [], await getStoreChangeTokens());
+    const {blob} = await createStateZip();
+    await resetAppDatabase();
+    await replaceStateFromZip(new File([blob], 'backup.artistassist', {type: 'application/zip'}));
+
+    const restored = await getLocalState();
+    expect(createCloudState(restored).customBrands).toEqual(state.customBrands);
+    const color = restored.customBrands[0]?.colors?.[0];
+    expect(color?.k).toHaveLength(RHO_SIZE);
+    expect(color?.s).toHaveLength(RHO_SIZE);
+  });
+
   it('omits unreadable photos and only their dependent color mixtures', async () => {
     const readable = await imageFile('readable photo', 'readable.png');
     const unreadable = await imageFile('expected damaged photo', 'unreadable.png');
@@ -554,6 +575,16 @@ describe('ZIP backup', () => {
   it('rejects invalid state JSON without changing local data', async () => {
     await expectRejectedImportToPreserve(
       stateZip({[STATE_FILE_NAME]: strToU8('{')}),
+      `Backup file is invalid: ${STATE_FILE_NAME}`
+    );
+  });
+
+  it('rejects a truncated layer curve without changing local data', async () => {
+    const state = cloudState([], [colorMixture(1, 'truncated')]);
+    state.colorMixtures[0]!.layerRho = [];
+
+    await expectRejectedImportToPreserve(
+      stateZip({[STATE_FILE_NAME]: strToU8(JSON.stringify(state))}),
       `Backup file is invalid: ${STATE_FILE_NAME}`
     );
   });

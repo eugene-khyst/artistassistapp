@@ -36,7 +36,8 @@ import {Button, Flex, Form, Space, Typography} from 'antd';
 import {clsx} from 'clsx';
 import {Fragment, useMemo, useRef, useState} from 'react';
 
-import {ColorSquare} from '@/components/color/ColorSquare';
+import {ColorSquare} from '@/components/color/chip/ColorSquare';
+import {MixingRatioHelp} from '@/components/color/MixingRatioHelp';
 import {ColorCascader} from '@/components/color-set/ColorCascader';
 import {EmptyColorSet} from '@/components/empty/EmptyColorSet';
 import {columnCountStyle} from '@/components/utils';
@@ -193,13 +194,16 @@ export function TwoColorGradient() {
       ))}
 
       {colorPairs.some(({color1, color2}: ColorPair) => color1 && color2) && (
-        <Typography.Text type="secondary">
-          {isThinnedLayeringSupported(colorSet.type) ? (
-            <Trans>Each column is a mixing ratio, each row a consistency</Trans>
-          ) : (
-            <Trans>Each column is a mixing ratio</Trans>
-          )}
-        </Typography.Text>
+        <Space size={4}>
+          <Typography.Text type="secondary">
+            {isThinnedLayeringSupported(colorSet.type) ? (
+              <Trans>Each column is a mixing ratio, each row a consistency</Trans>
+            ) : (
+              <Trans>Each column is a mixing ratio</Trans>
+            )}
+          </Typography.Text>
+          <MixingRatioHelp showComparisonHelp={false} />
+        </Space>
       )}
 
       <Space>

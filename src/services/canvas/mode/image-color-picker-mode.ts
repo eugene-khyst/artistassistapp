@@ -44,6 +44,7 @@ export enum ImageColorPickerEventType {
 }
 
 export interface PipettePointSetEvent extends CanvasPointer {
+  sample: ImageData | null;
   diameter: number;
   rgb: RgbTuple;
 }
@@ -121,13 +122,7 @@ export class ImageColorPickerMode extends BaseCanvasMode {
         .filter(
           (_, index) => this.colorPickerImageIndex < 0 || this.colorPickerImageIndex === index
         )
-        .map(
-          image =>
-            drawImageToOffscreenCanvas(image, {
-              willReadFrequently: true,
-              fillStyle: '#fff',
-            })[0]
-        ) ?? [];
+        .map(image => drawImageToOffscreenCanvas(image, {willReadFrequently: true})[0]) ?? [];
     this.pipetteImageCenteredPoint = null;
   }
 
@@ -208,53 +203,37 @@ export class ImageColorPickerMode extends BaseCanvasMode {
   }
 
   setPipettePoint(pointer: CanvasPointer | null): void {
-    if (!pointer) {
-      this.clearPipettePoint();
+    if (!pointer || !this.imageDimension().contains(pointer.imagePoint, this.pipetteDiameter / 2)) {
+      this.pipetteImageCenteredPoint = null;
+      this.context?.requestRedraw();
       return;
     }
-    if (!this.trySetPipettePoint(pointer)) {
-      return;
-    }
-    this.notifyPipettePointSet(pointer);
-  }
-
-  private notifyPipettePointSet(pointer: CanvasPointer): void {
+    const sample = this.getPipetteSample(pointer.imagePoint);
+    const rgb = sample ? getAverageColorInCircle(sample) : WHITE;
+    if (!rgb) return;
+    this.pipetteImageCenteredPoint = pointer.imageCenteredPoint;
+    this.lastPipetteDiameter = this.pipetteDiameter;
+    this.pipetteRgb = rgb;
+    this.context?.requestRedraw();
     const event: PipettePointSetEvent = {
       ...pointer,
+      sample,
       diameter: this.lastPipetteDiameter,
       rgb: this.pipetteRgb,
     };
     this.events.notify(ImageColorPickerEventType.PipettePointSet, event);
   }
 
-  private clearPipettePoint(): void {
-    this.pipetteImageCenteredPoint = null;
-    this.context?.requestRedraw();
-  }
-
-  private trySetPipettePoint({imageCenteredPoint, imagePoint}: CanvasPointer): boolean {
-    if (!this.imageDimension().contains(imagePoint, this.pipetteDiameter / 2)) {
-      this.clearPipettePoint();
-      return false;
-    }
-    this.pipetteImageCenteredPoint = imageCenteredPoint;
-    this.lastPipetteDiameter = this.pipetteDiameter;
-    this.pipetteRgb = this.getPipetteColor(imagePoint) ?? WHITE;
-    this.context?.requestRedraw();
-    return true;
-  }
-
-  private getPipetteColor({x, y}: Vector): RgbTuple | null {
+  private getPipetteSample({x, y}: Vector): ImageData | null {
     const diameter = Math.round(this.pipetteDiameter);
     const radius = diameter / 2;
     const canvas = this.getOffscreenCanvas();
     if (!canvas) {
       return null;
     }
-    const imageData = canvas
+    return canvas
       .getContext('2d')!
       .getImageData(Math.round(x - radius), Math.round(y - radius), diameter, diameter);
-    return getAverageColorInCircle(imageData);
   }
 
   getSamples(): ColorPickerSample[] {

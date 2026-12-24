@@ -16,7 +16,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-import {Vector} from '@eugene-khyst/artistassistapp-image-processing/math/geometry';
+import {Rectangle, type Vector} from '@eugene-khyst/artistassistapp-image-processing/math/geometry';
 import {
   applyFocalPointToSimplifiedImage,
   simplifyImage,
@@ -62,9 +62,9 @@ export const createSimplifyImageSlice: StateCreator<
     },
   });
 
-  const toSimplifyFocalPoint = ({width, height}: ImageBitmap): Vector | null => {
+  const toSimplifyFocalPoint = (image: ImageBitmap): Vector | null => {
     const focalPoint = get().selectedImageFile?.focalPoint;
-    return focalPoint ? new Vector(focalPoint.x * width, focalPoint.y * height) : null;
+    return focalPoint ? Rectangle.UNIT.mapPointTo(focalPoint, Rectangle.fromSize(image)) : null;
   };
 
   const applyFocalPoint = async (simplifyFocalPoint: Vector | null): Promise<boolean> => {
@@ -156,10 +156,10 @@ export const createSimplifyImageSlice: StateCreator<
       if (!selectedImageFile || !simplifiedImage || !(await applyFocalPoint(simplifyFocalPoint))) {
         return;
       }
-      const {width, height} = simplifiedImage;
       await get().saveImageFocalPoint(
         selectedImageFile.digest,
-        simplifyFocalPoint && {x: simplifyFocalPoint.x / width, y: simplifyFocalPoint.y / height}
+        simplifyFocalPoint &&
+          Rectangle.fromSize(simplifiedImage).mapPointTo(simplifyFocalPoint, Rectangle.UNIT)
       );
     },
 

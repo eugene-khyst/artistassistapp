@@ -23,6 +23,7 @@ import {
 } from '@eugene-khyst/artistassistapp-color-mixer';
 import type {IDBPDatabase, IDBPTransaction} from 'idb';
 
+import {toCustomColorDefinition} from '@/services/color/custom-color';
 import {EMPTY_DIGEST} from '@/services/db/color-mixture-db';
 import type {LegacyArtistAssistAppDB, LegacyStoreName} from '@/services/db/schema';
 import {
@@ -218,6 +219,24 @@ const MIGRATIONS: Migration[] = [
             ...color,
             isWhite: (!!color.name && hasWhiteName(color.name)) || undefined,
           })),
+        });
+      }
+    },
+  }),
+  defineMigration({
+    name: '008-custom-brands-rebuild-reflectance',
+    migrate: async (tx): Promise<void> => {
+      for await (const cursor of tx.objectStore('custom-brands')) {
+        const customBrand = cursor.value;
+        await cursor.update({
+          ...customBrand,
+          colors: customBrand.colors?.flatMap(color => {
+            try {
+              return [toCustomColorDefinition(color, customBrand.type)];
+            } catch {
+              return [];
+            }
+          }),
         });
       }
     },

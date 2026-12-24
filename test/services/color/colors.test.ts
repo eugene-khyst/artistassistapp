@@ -122,4 +122,19 @@ describe('toColorSet', () => {
     expect(colorSet?.colors.find(({id}) => id === 10)?.isWhite).toBe(true);
     expect(colorSet?.colors.find(({id}) => id === 11)?.isWhite).toBeUndefined();
   });
+
+  it('carries k, s and undertones through to the color set', () => {
+    const k = new Array<number>(36).fill(4);
+    const s = new Array<number>(36).fill(1.5);
+    const undertones = ['3050C0', '8098E0'];
+    const colorSet = toColorSet(
+      {id: 1, type: ColorType.WatercolorPaint, brands: [1], colors: {1: [11]}},
+      new Map([[1, BRAND]]),
+      new Map([['test-brand', new Map([[11, {...ultramarine, k, s, undertones}]])]])
+    );
+
+    expect(colorSet?.colors[0]?.k).toEqual(k);
+    expect(colorSet?.colors[0]?.s).toEqual(s);
+    expect(colorSet?.colors[0]?.undertones).toEqual(undertones);
+  });
 });

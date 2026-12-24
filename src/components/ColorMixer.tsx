@@ -16,12 +16,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-import {
-  LineChartOutlined,
-  MinusOutlined,
-  PlusOutlined,
-  QuestionCircleOutlined,
-} from '@ant-design/icons';
+import {LineChartOutlined, MinusOutlined, PlusOutlined} from '@ant-design/icons';
 import {
   type ColorId,
   type ColorMixture,
@@ -38,7 +33,7 @@ import {
   range,
 } from '@eugene-khyst/artistassistapp-color-mixer';
 import {Trans, useLingui} from '@lingui/react/macro';
-import {Button, Col, Flex, Form, Row, Select, Space, Tooltip, Typography} from 'antd';
+import {Button, Col, Flex, Form, Row, Select, Space, Typography} from 'antd';
 import type {DefaultOptionType as SelectOptionType} from 'antd/es/select';
 import {Fragment, useEffect, useMemo, useState} from 'react';
 
@@ -49,6 +44,7 @@ import {useAppStore} from '@/stores/app-store';
 
 import {AddToPaletteButton} from './color/AddToPaletteButton';
 import {ColorMixtureDescription} from './color/ColorMixtureDescription';
+import {MixingRatioHelp} from './color/MixingRatioHelp';
 import {ReflectanceChartDrawer} from './color/ReflectanceChartDrawer';
 import {ColorCascader} from './color-set/ColorCascader';
 import styles from './ColorMixer.module.css';
@@ -101,6 +97,7 @@ export function ColorMixer() {
   const colorSetRevision = useColorSetReset(colorIds, () => {
     setColorIds([]);
     setRatio([]);
+    setUnderlayerHex(null);
   });
 
   const colors = useMemo(() => filterColors(colorSet?.colors, colorIds), [colorSet, colorIds]);
@@ -191,16 +188,12 @@ export function ColorMixer() {
                   <Typography.Text>
                     <Trans>Color</Trans>
                   </Typography.Text>
-                  <Tooltip
-                    title={
-                      <Trans>
-                        Select up to {MAX_COLORS} colors to mix and specify the part of each color
-                        in the resulting mix
-                      </Trans>
+                  <MixingRatioHelp
+                    example={{colors}}
+                    intro={
+                      <Trans>Choose up to {MAX_COLORS} colors and set their proportions</Trans>
                     }
-                  >
-                    <QuestionCircleOutlined className="u-help-icon" />
-                  </Tooltip>
+                  />
                 </Flex>
               </Form.Item>
               <Form.List name="colors">

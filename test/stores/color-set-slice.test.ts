@@ -185,6 +185,17 @@ describe('color set slice', () => {
     expect(setColorSet).toHaveBeenCalledWith(colorSet, {setActiveTabKey: false});
   });
 
+  it('keeps the picker settings when asked to', async () => {
+    const store = createTestStore();
+
+    await store.getState().activateLatestColorSet({keepPickerSettings: true});
+
+    expect(store.getState().setColorSet).toHaveBeenCalledExactlyOnceWith(null, {
+      setActiveTabKey: false,
+      keepPickerSettings: true,
+    });
+  });
+
   it('aborts the in-flight fetch when a newer activation supersedes it', async () => {
     vi.mocked(fetchColorBrands)
       .mockImplementationOnce((_type, signal) => abortsWith(signal))

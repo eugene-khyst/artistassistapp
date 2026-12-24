@@ -17,10 +17,14 @@
  */
 
 import {adjustColors} from '@eugene-khyst/artistassistapp-image-processing/adjust-colors';
+import {extractColorMap} from '@eugene-khyst/artistassistapp-image-processing/color-map';
+import {extractNotan} from '@eugene-khyst/artistassistapp-image-processing/notan';
 import {RgbChannelsPercentileCalculator} from '@eugene-khyst/artistassistapp-image-processing/rgb-channels-percentile';
 import {extractTonalValues} from '@eugene-khyst/artistassistapp-image-processing/tonal-values';
 import {
   createImageBitmapAndResize,
+  type DrawImageSource,
+  drawImageToOffscreenCanvas,
   IMAGE_SIZE,
   ResizeImage,
   toOffscreenCanvas,
@@ -50,6 +54,11 @@ const closeImages = (images: ImageBitmap[]): void => {
     image.close();
   });
 };
+
+function extractTonalImages(image: DrawImageSource): ImageBitmap[] {
+  const [canvas] = drawImageToOffscreenCanvas(image, {fillStyle: '#fff'});
+  return [...extractTonalValues(canvas), extractColorMap(canvas), extractNotan(canvas)];
+}
 
 const percentileWhiteBalance = (image: ImageBitmap): OffscreenCanvas => {
   const canvas = toOffscreenCanvas(image);
@@ -115,7 +124,7 @@ export const createTonalValuesSlice: StateCreator<
       set({
         isTonalImagesLoading: true,
       });
-      const newTonalImages = extractTonalValues(originalImage);
+      const newTonalImages = extractTonalImages(originalImage);
       set({
         tonalImages: newTonalImages,
         isTonalImagesLoading: false,
@@ -131,7 +140,7 @@ export const createTonalValuesSlice: StateCreator<
           );
           try {
             signal.throwIfAborted();
-            return extractTonalValues(percentileWhiteBalance(image));
+            return extractTonalImages(percentileWhiteBalance(image));
           } finally {
             image.close();
           }

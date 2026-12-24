@@ -29,11 +29,13 @@ import {Trans} from '@lingui/react/macro';
 import {Space, Typography} from 'antd';
 import {memo} from 'react';
 
+import {ColorSquare} from '@/components/color/chip/ColorSquare';
+import {useAppStore} from '@/stores/app-store';
 import {formatFraction, formatRatio} from '@/utils/format';
 
 import {ColorDescription} from './ColorDescription';
-import {ColorSquare} from './ColorSquare';
 import {ConsistencyDescription} from './ConsistencyDescription';
+import {MixingRatioHelp} from './MixingRatioHelp';
 
 interface Props {
   colorMixture: ColorMixture;
@@ -44,6 +46,7 @@ interface Props {
 
 export const ColorMixtureDescription = memo(function ColorMixtureDescription({
   colorMixture: {
+    key,
     type,
     parts,
     colorMixtureRgb,
@@ -58,6 +61,7 @@ export const ColorMixtureDescription = memo(function ColorMixtureDescription({
   showConsistency = true,
   showTooltips = true,
 }: Readonly<Props>) {
+  const inPalette = useAppStore(state => !!state.paletteColorMixtures.get(type)?.has(key));
   const [whitePart, colorMixturePart] = toRatio(whiteFraction);
   const partsRatioText: string = parts.map(({part}: ColorMixturePart) => part).join(':');
   const whiteRatioText: string = formatRatio(whiteFraction, true);
@@ -66,11 +70,19 @@ export const ColorMixtureDescription = memo(function ColorMixtureDescription({
       {showColors && (
         <>
           {parts.length > 1 && (
-            <Typography.Text>
-              <Trans>
-                Mix colors in a <Typography.Text strong>{partsRatioText} ratio</Typography.Text>
-              </Trans>
-            </Typography.Text>
+            <Space size={4}>
+              <Typography.Text>
+                <Trans>
+                  Mix colors in a <Typography.Text strong>{partsRatioText} ratio</Typography.Text>
+                </Trans>
+              </Typography.Text>
+              {showTooltips && (
+                <MixingRatioHelp
+                  showComparisonHelp={!inPalette}
+                  example={{colors: parts.map(({color}) => color)}}
+                />
+              )}
+            </Space>
           )}
           <Space>
             {parts.length > 1 ? (
@@ -91,11 +103,16 @@ export const ColorMixtureDescription = memo(function ColorMixtureDescription({
       )}
       {white && (
         <>
-          <Typography.Text>
-            <Trans>
-              Add white in a <Typography.Text strong>{whiteRatioText} ratio</Typography.Text>
-            </Trans>
-          </Typography.Text>
+          <Space size={4}>
+            <Typography.Text>
+              <Trans>
+                Add white in a <Typography.Text strong>{whiteRatioText} ratio</Typography.Text>
+              </Trans>
+            </Typography.Text>
+            {showTooltips && (
+              <MixingRatioHelp showComparisonHelp={!inPalette} example={{parts, white}} />
+            )}
+          </Space>
           <Space>
             <Space orientation="vertical">
               <Space>

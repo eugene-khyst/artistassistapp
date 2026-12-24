@@ -22,6 +22,15 @@ import type {ReactElement} from 'react';
 
 import type {CssVariables} from '@/utils/types';
 
+export const pickerRow = {
+  layout: 'horizontal',
+  labelAlign: 'start',
+  colon: false,
+  labelCol: {flex: 'none', className: 'u-pb-0'},
+  wrapperCol: {flex: '1 0 auto'},
+  className: 'u-mb-0',
+} as const;
+
 export function columnCountStyle(count: number): CssVariables {
   return {'--column-count': count};
 }

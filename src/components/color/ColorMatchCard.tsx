@@ -31,7 +31,7 @@ import {Button, Card, Col, Flex, Row, Space, Typography} from 'antd';
 import {memo} from 'react';
 
 import {AddToPaletteButton} from '@/components/color/AddToPaletteButton';
-import {ColorSquare} from '@/components/color/ColorSquare';
+import {ColorSquare} from '@/components/color/chip/ColorSquare';
 import {TonalValueTag} from '@/components/tonal-value/TonalValueTag';
 import {useAppStore} from '@/stores/app-store';
 

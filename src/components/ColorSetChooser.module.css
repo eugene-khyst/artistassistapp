@@ -6,3 +6,13 @@
 .memberBenefits > li {
   margin: 0 !important;
 }
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ant-margin-xs);
+}
+
+.form > :global(.ant-form-item) {
+  margin-bottom: 0 !important;
+}

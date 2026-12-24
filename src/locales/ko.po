@@ -13,7 +13,7 @@ msgstr ""
 "Language-Team: \n"
 "Plural-Forms: \n"
 
-#: src/components/ColorSetChooser.tsx:691
+#: src/components/ColorSetChooser.tsx:692
 msgid "{brandName} colors"
 msgstr "{brandName} 색상"
 
@@ -24,8 +24,8 @@ msgstr "{closeCounter, plural, other {#초 후 닫힘}}"
 #: src/components/color-set/ColorBrandSelect.tsx:72
 #: src/components/color-set/ColorSetName.tsx:33
 #: src/components/color-set/StandardColorSetCascader.tsx:62
-#: src/components/ImageColorPicker.tsx:441
-#: src/components/ImageColorPicker.tsx:472
+#: src/components/ImageColorPicker.tsx:490
+#: src/components/ImageColorPicker.tsx:521
 #: src/components/Palette.tsx:75
 msgid "{colorCount, plural, one {# color} other {# colors}}"
 msgstr "{colorCount, plural, other {#가지 색상}}"
@@ -68,7 +68,7 @@ msgid "<0/> Windows and <1/> Linux"
 msgstr "<0/> Windows 및 <1/> Linux"
 
 #: src/components/color/ColorMatchCard.tsx:97
-#: src/components/color/CompareMixtureDrawer.tsx:211
+#: src/components/color/CompareMixtureDrawer.tsx:283
 msgid "<0>{matchScoreText}%</0> match"
 msgstr "<0>{matchScoreText}%</0> 일치"
 
@@ -120,7 +120,11 @@ msgstr "🧑‍🎨 내 이미지로 만드는 예술적 스타일과 자유로�
 msgid "2-color gradient"
 msgstr "2색 그라데이션"
 
-#: src/components/ImageColorPicker.tsx:402
+#: src/components/color/MixingRatioHelp.tsx:60
+msgid "A 1:1 mix looks about halfway between the two colors. A 2:1 mix leans toward the first color."
+msgstr "1:1로 섞으면 두 색의 중간쯤으로 보입니다. 2:1로 섞으면 첫 번째 색에 더 가까워집니다."
+
+#: src/components/ImageColorPicker.tsx:451
 msgid "A color mixed into every suggested mixture to help the palette feel more harmonious. Also known as a mother color."
 msgstr "제안된 모든 혼합에 섞여 팔레트를 더 조화롭게 만들어 주는 색상입니다. 모색(mother color)이라고도 합니다."
 
@@ -132,7 +136,7 @@ msgstr "앱의 새로운 버전이 제공되며 자동으로 설치될 예정입
 msgid "A new version of the application is available."
 msgstr "애플리케이션의 새로운 버전이 제공됩니다."
 
-#: src/components/image-editor/AdjustColorsEditorControls.tsx:250
+#: src/components/image-editor/AdjustColorsEditorControls.tsx:273
 msgid "A value less than 100% makes the image look less colorful, and a value greater than 100% makes it look too colorful"
 msgstr "값이 100%보다 작으면 이미지가 덜 화려하게 보이고 100%보다 크면 이미지가 너무 화려하게 보입니다"
 
@@ -152,15 +156,35 @@ msgstr "아크릴 마커"
 msgid "Acrylic Paint"
 msgstr "아크릴 물감"
 
+#: src/components/color/UndertoneEditor.tsx:196
+msgid "Add"
+msgstr "추가"
+
 #: src/components/empty/EmptyPalette.tsx:53
 msgid "Add a color mixture to the palette"
 msgstr "팔레트에 색상 혼합 추가"
 
-#: src/components/color/CompareMixtureDrawer.tsx:233
-msgid "Add a little more:"
-msgstr "조금 더 추가하세요:"
+#: src/components/color/CompareMixtureDrawer.tsx:329
+msgid "Add a little more of each paint"
+msgstr "각 물감을 조금씩 더 추가하세요"
 
-#: src/components/ColorMixer.tsx:246
+#: src/components/color/CompareMixtureDrawer.tsx:335
+msgid "Add a little more of this color to your tint"
+msgstr "흰색을 섞은 물감에 이 색을 조금 더 추가하세요"
+
+#: src/components/color/CompareMixtureDrawer.tsx:337
+msgid "Add a little more of this paint"
+msgstr "이 물감을 조금 더 추가하세요"
+
+#: src/components/color/CompareMixtureDrawer.tsx:381
+msgid "Add a little more water"
+msgstr "물을 조금 더 추가하세요"
+
+#: src/components/color/CompareMixtureDrawer.tsx:332
+msgid "Add a little more white to your mix"
+msgstr "혼합한 색상에 흰색을 조금 더 추가하세요"
+
+#: src/components/ColorMixer.tsx:239
 msgid "Add color"
 msgstr "색상 추가"
 
@@ -168,7 +192,7 @@ msgstr "색상 추가"
 msgid "Add color mixtures to the palette"
 msgstr "팔레트에 색상 혼합 추가"
 
-#: src/components/TwoColorGradient.tsx:213
+#: src/components/TwoColorGradient.tsx:217
 msgid "Add color pair"
 msgstr "색상 쌍 추가"
 
@@ -176,7 +200,7 @@ msgstr "색상 쌍 추가"
 msgid "Add images"
 msgstr "이미지 추가"
 
-#: src/components/ColorSetChooser.tsx:694
+#: src/components/ColorSetChooser.tsx:695
 msgid "Add or remove colors to match your actual color set."
 msgstr "실제 색상 세트와 일치하도록 색상을 추가하거나 제거합니다."
 
@@ -184,9 +208,13 @@ msgstr "실제 색상 세트와 일치하도록 색상을 추가하거나 제거
 msgid "Add to palette"
 msgstr "팔레트에 추가"
 
-#: src/components/color/ColorMixtureDescription.tsx:95
+#: src/components/color/ColorMixtureDescription.tsx:108
 msgid "Add white in a <0>{whiteRatioText} ratio</0>"
 msgstr "<0>{whiteRatioText} 비율</0>로 흰색 추가"
+
+#: src/components/color/MixingRatioHelp.tsx:74
+msgid "Add your mix to the palette. Then open the <0>Palette</0> tab and use <1>Compare your mix</1> to check your swatch."
+msgstr "혼합한 색상을 팔레트에 추가하세요. 그런 다음 <0>팔레트</0> 탭을 열고 <1>혼합한 색상 비교</1> 기능으로 색상 견본을 확인하세요."
 
 #: src/components/messages.ts:54
 msgid "Adjust colors"
@@ -208,7 +236,7 @@ msgstr "전체"
 msgid "All app data is stored in the web browser storage, even after installation. Clearing the browser data deletes it all."
 msgstr "모든 앱 데이터는 설치 후에도 웹 브라우저 저장소에 저장됩니다. 브라우저 데이터를 지우면 모든 데이터가 삭제됩니다."
 
-#: src/components/ImageEditor.tsx:335
+#: src/components/ImageEditor.tsx:349
 msgid "All edits will be lost"
 msgstr "모든 수정 사항이 손실됩니다"
 
@@ -220,7 +248,7 @@ msgstr "클립보드 액세스 권한을 허용한 후 다시 시도하세요."
 msgid "Alternatively, install the latest version of Chrome, Edge or Opera web browser and click the <0>Install</0> button. In older versions of macOS, this is the only option."
 msgstr "또는 최신 버전의 Chrome, Edge 또는 Opera 웹 브라우저를 설치하고 <0>설치</0> 버튼을 클릭합니다. 이전 버전의 macOS에서는 이것이 유일한 옵션입니다."
 
-#: src/components/ImageColorPicker.tsx:266
+#: src/components/ImageColorPicker.tsx:295
 msgid "An underlayer or unifying color is set. Auto palette will apply these settings to the whole photo, not just the area they were chosen for."
 msgstr "언더레이어 또는 통합 색상이 설정되어 있습니다. 자동 팔레트는 이 설정을 선택한 영역뿐 아니라 사진 전체에 적용합니다."
 
@@ -232,6 +260,7 @@ msgstr "각도"
 msgid "Application build ID"
 msgstr "애플리케이션 빌드 ID"
 
+#: src/components/color/UndertoneEditor.tsx:196
 #: src/components/ColorMixingChart.tsx:208
 msgid "Apply"
 msgstr "적용"
@@ -239,6 +268,14 @@ msgstr "적용"
 #: src/components/color/ConsistencyDescription.tsx:81
 msgid "Apply a layer at <0>{fractionText} of full thickness</0>"
 msgstr "<0>전체 두께의 {fractionText}</0>로 레이어 적용"
+
+#: src/components/color/CompareMixtureDrawer.tsx:388
+msgid "Apply a slightly thicker layer"
+msgstr "조금 더 두꺼운 층으로 칠하세요"
+
+#: src/components/color/CompareMixtureDrawer.tsx:383
+msgid "Apply a slightly thinner layer"
+msgstr "조금 더 얇은 층으로 칠하세요"
 
 #: src/components/color/ConsistencyDescription.tsx:52
 msgid "Apply densely"
@@ -261,15 +298,15 @@ msgid "AR"
 msgstr "AR"
 
 #: src/components/color/AddToPaletteButton.tsx:46
-#: src/components/color/PaletteColorMixtureCard.tsx:135
+#: src/components/color/PaletteColorMixtureCard.tsx:138
 msgid "Are you sure you want to delete this color mixture?"
 msgstr "이 색상 혼합을 삭제하시겠습니까?"
 
-#: src/components/ColorSetChooser.tsx:790
+#: src/components/ColorSetChooser.tsx:792
 msgid "Are you sure you want to delete this color set?"
 msgstr "이 색상 세트를 삭제하시겠습니까?"
 
-#: src/components/CustomColorBrandCreator.tsx:526
+#: src/components/CustomColorBrandCreator.tsx:721
 msgid "Are you sure you want to delete this custom brand?"
 msgstr "이 사용자 지정 브랜드를 삭제하시겠습니까?"
 
@@ -277,8 +314,8 @@ msgstr "이 사용자 지정 브랜드를 삭제하시겠습니까?"
 msgid "Are you sure you want to delete this photo?"
 msgstr "이 사진을 삭제하시겠습니까?"
 
-#: src/components/ColorSetChooser.tsx:607
-#: src/components/CustomColorBrandCreator.tsx:502
+#: src/components/ColorSetChooser.tsx:608
+#: src/components/CustomColorBrandCreator.tsx:696
 msgid "Art medium"
 msgstr "미술 재료"
 
@@ -316,7 +353,7 @@ msgstr "ArtistAssistApp은 임시 앱 파일을 제거하면 다시 로드됩니
 msgid "Aspect ratio"
 msgstr "종횡비"
 
-#: src/components/CustomColorBrandCreator.tsx:559
+#: src/components/CustomColorBrandCreator.tsx:757
 msgid "At least one color is required"
 msgstr "하나 이상의 색상이 필요합니다"
 
@@ -328,11 +365,11 @@ msgstr "인증 오류"
 msgid "Authentication failed"
 msgstr "인증 실패"
 
-#: src/components/image-editor/AdjustColorsEditorControls.tsx:106
+#: src/components/image-editor/AdjustColorsEditorControls.tsx:112
 msgid "Auto"
 msgstr "자동"
 
-#: src/components/ImageColorPicker.tsx:486
+#: src/components/ImageColorPicker.tsx:535
 msgid "Auto palette"
 msgstr "자동 팔레트"
 
@@ -348,11 +385,11 @@ msgstr "자동 감지는 유료 Patreon 회원만 사용할 수 있습니다"
 msgid "Auto-detect is unavailable"
 msgstr "자동 감지를 사용할 수 없습니다"
 
-#: src/components/ImageColorPicker.tsx:484
+#: src/components/ImageColorPicker.tsx:533
 msgid "Automatically find the best color mixtures for this photo."
 msgstr "이 사진에 가장 적합한 색상 조합을 자동으로 찾아보세요."
 
-#: src/components/image-editor/AdjustColorsEditorControls.tsx:228
+#: src/components/image-editor/AdjustColorsEditorControls.tsx:254
 msgid "Average color of the white point area"
 msgstr "화이트 포인트 영역의 평균 색상"
 
@@ -377,37 +414,37 @@ msgstr "바르비종파"
 msgid "Become a paid member"
 msgstr "유료 회원 되기"
 
-#: src/components/ImageColorPicker.tsx:371
+#: src/components/ImageColorPicker.tsx:420
 msgid "Blending"
 msgstr "블렌딩"
 
-#: src/components/ImageColorPicker.tsx:500
+#: src/components/ImageColorPicker.tsx:549
 msgid "By color count"
 msgstr "색상 수별"
 
-#: src/components/messages.ts:97
+#: src/components/messages.ts:93
 msgid "By date"
 msgstr "날짜별"
 
-#: src/components/messages.ts:92
-#: src/components/messages.ts:99
+#: src/components/messages.ts:88
+#: src/components/messages.ts:95
 msgid "By hue"
 msgstr "색조별"
 
-#: src/components/messages.ts:91
+#: src/components/messages.ts:87
 msgid "By ID"
 msgstr "ID별"
 
-#: src/components/messages.ts:93
-#: src/components/messages.ts:100
+#: src/components/messages.ts:89
+#: src/components/messages.ts:96
 msgid "By lightness"
 msgstr "명도별"
 
-#: src/components/ImageColorPicker.tsx:495
+#: src/components/ImageColorPicker.tsx:544
 msgid "By match"
 msgstr "일치도별"
 
-#: src/components/messages.ts:98
+#: src/components/messages.ts:94
 msgid "By name"
 msgstr "이름별"
 
@@ -420,8 +457,8 @@ msgstr "AR 트레이싱에는 카메라 액세스 권한이 필요합니다"
 #: src/components/cloud/DisconnectCloudButton.tsx:65
 #: src/components/cloud/ImportFromZipFileSelect.tsx:47
 #: src/components/color-set/MergeColorSetsDrawer.tsx:99
-#: src/components/ImageColorPicker.tsx:272
-#: src/components/ImageEditor.tsx:337
+#: src/components/ImageColorPicker.tsx:301
+#: src/components/ImageEditor.tsx:351
 #: src/components/loading/LoadingIndicator.tsx:52
 #: src/components/settings/ResetSettingsButton.tsx:54
 #: src/components/storage/ClearCacheButton.tsx:52
@@ -442,11 +479,15 @@ msgstr "복사된 이미지를 사용할 수 없습니다"
 msgid "Cells"
 msgstr "셀"
 
+#: src/components/ml-model/OnnxModelSelect.tsx:72
+msgid "Charcoal"
+msgstr "목탄"
+
 #: src/components/Help.tsx:167
 msgid "Check for updates"
 msgstr "업데이트 확인"
 
-#: src/components/color/CompareMixtureDrawer.tsx:188
+#: src/components/color/CompareMixtureDrawer.tsx:260
 msgid "Check that one square, the white point, is on the white paper or canvas and the other is on your mix. Drag a square to move it."
 msgstr "한쪽 사각형인 화이트 포인트는 흰 종이나 캔버스 위에, 다른 사각형은 혼합한 물감 위에 있는지 확인하세요. 사각형을 드래그하면 이동할 수 있습니다."
 
@@ -468,10 +509,38 @@ msgstr "연결을 확인하고 다시 시도하세요."
 msgid "Check your connection and try again. You can still adjust the 4 corners manually."
 msgstr "연결을 확인하고 다시 시도하세요. 여전히 4개의 모서리를 수동으로 조정할 수 있습니다."
 
+#: src/components/CustomColorBrandCreator.tsx:625
+msgid "Choose a blank area of white paper in the photo, away from shadows and glare"
+msgstr "사진에서 그림자나 빛 반사가 없는 흰 종이의 빈 영역을 선택하세요"
+
+#: src/components/CustomColorBrandCreator.tsx:231
+msgid "Choose a color"
+msgstr "색상을 선택하세요"
+
+#: src/components/CustomColorBrandCreator.tsx:377
+msgid "Choose a different white area, away from shadows and glare"
+msgstr "그림자나 빛 반사가 없는 다른 흰색 영역을 선택하세요"
+
+#: src/components/CustomColorBrandCreator.tsx:485
+msgid "Choose a lighter color for the white point"
+msgstr "화이트 포인트에는 더 밝은 색상을 선택하세요"
+
 #: src/components/empty/EmptyColorSet.tsx:122
 #: src/components/empty/EmptyImage.tsx:47
 msgid "Choose a reference photo"
 msgstr "참조 사진 선택"
+
+#: src/components/color/UndertoneEditor.tsx:63
+msgid "Choose a tint lighter than the main color. Avoid pure white."
+msgstr "기본 색상보다 밝은 견본을 선택하세요. 순백색은 피하세요."
+
+#: src/components/color/UndertoneEditor.tsx:62
+msgid "Choose a wash lighter than the main color. Avoid bare paper."
+msgstr "기본 색상보다 밝은 견본을 선택하세요. 칠하지 않은 종이는 피하세요."
+
+#: src/components/ColorMixer.tsx:194
+msgid "Choose up to {MAX_COLORS} colors and set their proportions"
+msgstr "색상을 최대 {MAX_COLORS}개 선택하고 혼합 비율을 설정하세요"
 
 #: src/components/ImageStyleTransfer.tsx:64
 msgid "Cityscape"
@@ -482,7 +551,7 @@ msgstr "도시 풍경"
 msgid "Clear"
 msgstr "지우기"
 
-#: src/components/image-editor/RemoveBackgroundEditorControls.tsx:119
+#: src/components/image-editor/RemoveBackgroundEditorControls.tsx:114
 msgid "Clear background color"
 msgstr "배경색 지우기"
 
@@ -492,17 +561,13 @@ msgstr "배경색 지우기"
 msgid "Clear cache"
 msgstr "캐시 지우기"
 
-#: src/components/color/UnderlayerColorPicker.tsx:123
+#: src/components/color/UnderlayerColorPicker.tsx:117
 msgid "Clear underlayer"
 msgstr "언더레이어 지우기"
 
-#: src/components/ImageColorPicker.tsx:419
+#: src/components/ImageColorPicker.tsx:468
 msgid "Clear unifying color"
 msgstr "통합 색상 지우기"
-
-#: src/components/image-editor/AdjustColorsEditorControls.tsx:223
-msgid "Click 🖱️ or tap 👆 anywhere in the image to choose a white point."
-msgstr "이미지의 아무 곳이나 🖱️ 클릭하거나 👆 탭하여 화이트 포인트를 선택하세요."
 
 #: src/components/ImageSimplifier.tsx:111
 msgid "Click 🖱️ or tap 👆 anywhere in the photo to choose a focal point."
@@ -580,19 +645,19 @@ msgstr "클라우드 동기화 일시 중지됨"
 msgid "Code is required"
 msgstr "코드가 필요합니다"
 
-#: src/components/ColorMixer.tsx:192
-#: src/components/CustomColorBrandCreator.tsx:476
+#: src/components/ColorMixer.tsx:189
+#: src/components/CustomColorBrandCreator.tsx:664
 #: src/components/image-editor/ExpandEditorControls.tsx:115
 #: src/components/image-editor/ExpandEditorControls.tsx:234
 #: src/components/image-editor/ExpandEditorControls.tsx:236
 msgid "Color"
 msgstr "색상"
 
-#: src/components/CustomColorBrandCreator.tsx:491
+#: src/components/CustomColorBrandCreator.tsx:684
 msgid "Color brand"
 msgstr "색상 브랜드"
 
-#: src/components/ColorSetChooser.tsx:639
+#: src/components/ColorSetChooser.tsx:640
 msgid "Color brands"
 msgstr "색상 브랜드"
 
@@ -600,8 +665,8 @@ msgstr "색상 브랜드"
 msgid "Color data is currently unavailable. Check your connection and try again."
 msgstr "현재 색상 데이터를 사용할 수 없습니다. 연결을 확인하고 다시 시도하세요."
 
-#: src/components/ImageTonalValues.tsx:136
-#: src/components/ImageTonalValues.tsx:139
+#: src/components/ImageTonalValues.tsx:137
+#: src/components/ImageTonalValues.tsx:140
 msgid "Color map"
 msgstr "색상 맵"
 
@@ -613,7 +678,8 @@ msgstr "색상 믹서"
 msgid "Color mixing chart"
 msgstr "색상 혼합 차트"
 
-#: src/components/color/ColorMixtureDescription.tsx:108
+#: src/components/color/ColorMixtureDescription.tsx:125
+#: src/components/color/MixingRatioHelp.tsx:107
 msgid "Color mixture"
 msgstr "색상 혼합"
 
@@ -625,8 +691,8 @@ msgstr "색상 선택기"
 msgid "Color realism"
 msgstr "색상 사실감"
 
-#: src/components/ColorSetChooser.tsx:615
-#: src/components/ImageColorPicker.tsx:608
+#: src/components/ColorSetChooser.tsx:616
+#: src/components/ImageColorPicker.tsx:659
 #: src/components/messages.ts:29
 msgid "Color set"
 msgstr "색상 세트"
@@ -661,7 +727,7 @@ msgstr "필요한 색상"
 msgid "Colors needed for this palette"
 msgstr "이 팔레트에 필요한 색상"
 
-#: src/components/ImageTonalValues.tsx:169
+#: src/components/ImageTonalValues.tsx:180
 msgid "Compare"
 msgstr "비교"
 
@@ -673,8 +739,8 @@ msgstr "이미지 비교"
 msgid "Compare tonal values"
 msgstr "명암 단계 비교"
 
-#: src/components/color/CompareMixtureDrawer.tsx:151
-#: src/components/color/PaletteColorMixtureCard.tsx:181
+#: src/components/color/CompareMixtureDrawer.tsx:216
+#: src/components/color/PaletteColorMixtureCard.tsx:184
 msgid "Compare your mix"
 msgstr "혼합한 색상 비교"
 
@@ -702,11 +768,11 @@ msgstr "클라우드 저장소를 연결해 데이터의 동기화된 사본을 
 msgid "Connect cloud storage to sync your data across devices"
 msgstr "클라우드 저장소를 연결해 여러 기기에서 데이터를 동기화하세요"
 
-#: src/components/ImageColorPicker.tsx:375
+#: src/components/ImageColorPicker.tsx:424
 msgid "Consider colors blended over the underlayer when they match the target better than unblended colors"
 msgstr "혼합하지 않은 색상보다 대상과 더 잘 맞을 때 언더레이어 위에 혼합한 색상도 고려"
 
-#: src/components/ImageColorPicker.tsx:380
+#: src/components/ImageColorPicker.tsx:429
 msgid "Consider transparent layers over the surface or underlayer when they match the target better than opaque mixtures"
 msgstr "불투명 혼합보다 대상과 더 잘 맞을 때 표면이나 언더레이어 위의 투명 레이어도 고려"
 
@@ -714,15 +780,15 @@ msgstr "불투명 혼합보다 대상과 더 잘 맞을 때 표면이나 언더�
 msgid "Contact"
 msgstr "문의"
 
-#: src/components/ImageColorPicker.tsx:271
+#: src/components/ImageColorPicker.tsx:300
 msgid "Continue"
 msgstr "계속"
 
-#: src/components/ImageColorPicker.tsx:264
+#: src/components/ImageColorPicker.tsx:293
 msgid "Continue with Auto palette?"
 msgstr "자동 팔레트를 계속하시겠습니까?"
 
-#: src/components/ImageColorPicker.tsx:304
+#: src/components/ImageColorPicker.tsx:333
 msgid "Controls how large an area is averaged when you pick a color from the photo."
 msgstr "사진에서 색상을 선택할 때 평균을 내는 면적의 크기를 조절합니다."
 
@@ -747,7 +813,7 @@ msgstr "이 링크 복사 및 공유"
 msgid "Correct perspective"
 msgstr "원근감 보정"
 
-#: src/components/image-editor/AdjustColorsEditorControls.tsx:371
+#: src/components/image-editor/AdjustColorsEditorControls.tsx:394
 msgid "Corrected estimation of the temperature of the light source in Kelvin"
 msgstr "켈빈 단위로 보정된 광원 색온도 추정치"
 
@@ -771,15 +837,15 @@ msgstr "이 사진을 열 수 없습니다. 다른 사진을 선택하세요."
 msgid "Could not read the file"
 msgstr "파일을 읽을 수 없습니다"
 
-#: src/components/ColorSetChooser.tsx:763
+#: src/components/ColorSetChooser.tsx:765
 msgid "Create a duplicate of this color set for further modification"
 msgstr "추가 수정을 위해 이 색상 세트의 복제본을 만듭니다"
 
-#: src/components/ColorSetChooser.tsx:772
+#: src/components/ColorSetChooser.tsx:774
 msgid "Create a new color set by merging existing ones"
 msgstr "기존 색상 세트를 합쳐서 새로운 색상 세트를 만듭니다"
 
-#: src/components/ImageColorPicker.tsx:469
+#: src/components/ImageColorPicker.tsx:518
 msgid "Create a palette with up to"
 msgstr "새 팔레트의 최대 색상 수"
 
@@ -815,11 +881,11 @@ msgstr "JPEG 흐림 제거"
 
 #: src/components/auth/DeleteAccountButton.tsx:67
 #: src/components/color/AddToPaletteButton.tsx:48
-#: src/components/color/PaletteColorMixtureCard.tsx:137
-#: src/components/ColorSetChooser.tsx:794
-#: src/components/ColorSetChooser.tsx:804
-#: src/components/CustomColorBrandCreator.tsx:531
-#: src/components/CustomColorBrandCreator.tsx:541
+#: src/components/color/PaletteColorMixtureCard.tsx:140
+#: src/components/ColorSetChooser.tsx:796
+#: src/components/ColorSetChooser.tsx:806
+#: src/components/CustomColorBrandCreator.tsx:726
+#: src/components/CustomColorBrandCreator.tsx:736
 #: src/components/image/RecentImageCard.tsx:124
 #: src/components/image/RecentImageCard.tsx:134
 #: src/components/storage/DeleteAppDataButton.tsx:50
@@ -854,7 +920,7 @@ msgid "Delete data on this device"
 msgstr "이 기기의 데이터 삭제"
 
 #: src/components/color/AddToPaletteButton.tsx:52
-#: src/components/color/PaletteColorMixtureCard.tsx:141
+#: src/components/color/PaletteColorMixtureCard.tsx:144
 msgid "Delete from palette"
 msgstr "팔레트에서 삭제"
 
@@ -863,16 +929,16 @@ msgid "Delete oldest"
 msgstr "가장 오래된 항목 삭제"
 
 #: src/components/color/AddToPaletteButton.tsx:45
-#: src/components/color/PaletteColorMixtureCard.tsx:134
+#: src/components/color/PaletteColorMixtureCard.tsx:137
 msgid "Delete the color mixture"
 msgstr "색상 혼합 삭제"
 
-#: src/components/ColorSetChooser.tsx:789
+#: src/components/ColorSetChooser.tsx:791
 msgid "Delete the color set"
 msgstr "색상 세트 삭제"
 
-#: src/components/CustomColorBrandCreator.tsx:524
-#: src/components/CustomColorBrandCreator.tsx:536
+#: src/components/CustomColorBrandCreator.tsx:719
+#: src/components/CustomColorBrandCreator.tsx:731
 msgid "Delete the custom brand"
 msgstr "사용자 지정 브랜드 삭제"
 
@@ -881,7 +947,7 @@ msgstr "사용자 지정 브랜드 삭제"
 msgid "Delete the recent photo"
 msgstr "최근 사진 삭제"
 
-#: src/components/ColorSetChooser.tsx:799
+#: src/components/ColorSetChooser.tsx:801
 msgid "Delete this color set"
 msgstr "이 색상 세트 삭제"
 
@@ -913,13 +979,17 @@ msgstr "진단"
 msgid "Diagonals"
 msgstr "대각선"
 
-#: src/components/CustomColorBrandCreator.tsx:458
+#: src/components/CustomColorBrandCreator.tsx:636
 msgid "Diameter"
 msgstr "직경"
 
 #: src/components/color/ConsistencyDescription.tsx:151
 msgid "Dilute water-based marker ink with water to make it more transparent"
 msgstr "수성 마커 잉크를 물로 희석해 투명도를 높이세요"
+
+#: src/components/color/ConsistencyDescription.tsx:116
+msgid "Dilute watercolor with water to make it more transparent. Read paint and water ratios like mixing ratios, with the paper's white as the second color: 1:3 is paler than 1:1."
+msgstr "수채 물감을 물로 희석하면 더 투명해집니다. 종이의 흰색을 두 번째 색으로 보고 물감과 물의 비율을 혼합 비율처럼 읽으세요. 1:3은 1:1보다 더 연합니다."
 
 #: src/components/ColorSetChooser.tsx:236
 msgid "Discard changes"
@@ -961,13 +1031,19 @@ msgstr "연결을 끊으면 ArtistAssistApp 앱 폴더 내 모든 파일, 추가
 msgid "Divisionism"
 msgstr "분할주의"
 
-#: src/components/ColorSetChooser.tsx:673
+#: src/components/ColorSetChooser.tsx:674
 msgid "Do you have a store-bought or custom color set?"
 msgstr "매장에서 구입한 색상 세트나 사용자 지정 색상 세트가 있나요?"
 
 #: src/components/ColorSetChooser.tsx:251
 msgid "Don't save"
 msgstr "저장 안 함"
+
+#: src/components/color/UndertoneEditor.tsx:122
+#: src/components/color/WhitePointPicker.tsx:62
+#: src/components/ImageColorPicker.tsx:375
+msgid "Done"
+msgstr "완료"
 
 #: src/stores/cloud-slice.ts:142
 msgid "Downloading image {index} / {count}"
@@ -976,6 +1052,10 @@ msgstr "이미지 다운로드 중 {index} / {count}"
 #: src/i18n.ts:136
 msgid "Downloading... {percent}% ({key})"
 msgstr "다운로드 중... {percent}% ({key})"
+
+#: src/components/color/CompareMixtureDrawer.tsx:63
+msgid "Drag one square onto the white paper or canvas and the other onto your mix to compare them"
+msgstr "비교하려면 한쪽 사각형은 흰 종이나 캔버스 위로, 다른 사각형은 혼합한 물감 위로 드래그하세요"
 
 #: src/components/file/FileSelect.tsx:222
 msgid "Drop the file here..."
@@ -989,7 +1069,7 @@ msgstr "여기에 파일을 놓으세요..."
 msgid "Dry Pastel"
 msgstr "드라이 파스텔"
 
-#: src/components/ColorSetChooser.tsx:766
+#: src/components/ColorSetChooser.tsx:768
 msgid "Duplicate"
 msgstr "복제"
 
@@ -997,15 +1077,19 @@ msgstr "복제"
 msgid "Dutch Baroque"
 msgstr "네덜란드 바로크"
 
-#: src/components/TwoColorGradient.tsx:200
+#: src/components/TwoColorGradient.tsx:202
 msgid "Each column is a mixing ratio"
 msgstr "각 열은 혼합 비율입니다"
 
-#: src/components/TwoColorGradient.tsx:198
+#: src/components/TwoColorGradient.tsx:200
 msgid "Each column is a mixing ratio, each row a consistency"
 msgstr "각 열은 혼합 비율이고 각 행은 농도입니다"
 
-#: src/components/CustomColorBrandCreator.tsx:140
+#: src/components/ml-model/OnnxModelSelect.tsx:79
+msgid "Edges"
+msgstr "엣지"
+
+#: src/components/CustomColorBrandCreator.tsx:160
 msgid "Edit from here on"
 msgstr "여기서부터 편집"
 
@@ -1013,7 +1097,7 @@ msgstr "여기서부터 편집"
 msgid "Edit image"
 msgstr "이미지 편집"
 
-#: src/components/ImageEditor.tsx:347
+#: src/components/ImageEditor.tsx:361
 msgid "Edited"
 msgstr "편집됨"
 
@@ -1029,13 +1113,18 @@ msgstr "이메일이 필요합니다"
 msgid "Engraving"
 msgstr "인그레이빙"
 
-#: src/components/CustomColorBrandCreator.tsx:511
+#: src/components/CustomColorBrandCreator.tsx:242
+#: src/components/CustomColorBrandCreator.tsx:706
 msgid "Enter a name"
 msgstr "이름을 입력하세요"
 
 #: src/components/auth/LoginEmailOtpButton.tsx:92
 msgid "Enter a valid email"
 msgstr "유효한 이메일을 입력하세요"
+
+#: src/components/CustomColorBrandCreator.tsx:239
+msgid "Enter an ID"
+msgstr "ID를 입력하세요"
 
 #: src/components/ImageOutline.tsx:245
 msgid "Enter lightbox mode to trace the outline through your paper"
@@ -1057,7 +1146,7 @@ msgstr "오류"
 msgid "Error description"
 msgstr "오류 설명"
 
-#: src/components/image-editor/AdjustColorsEditorControls.tsx:342
+#: src/components/image-editor/AdjustColorsEditorControls.tsx:365
 msgid "Estimated temperature of the light source in Kelvin the image was taken with"
 msgstr "이미지를 촬영한 광원의 예상 온도(켈빈)"
 
@@ -1065,7 +1154,7 @@ msgstr "이미지를 촬영한 광원의 예상 온도(켈빈)"
 msgid "Etching"
 msgstr "에칭"
 
-#: src/components/ImageTonalValues.tsx:179
+#: src/components/ImageTonalValues.tsx:190
 msgid "Exit"
 msgstr "종료"
 
@@ -1082,7 +1171,7 @@ msgstr "확장"
 msgid "Expand by"
 msgstr "확장 크기"
 
-#: src/components/CustomColorBrandCreator.tsx:545
+#: src/components/CustomColorBrandCreator.tsx:743
 msgid "Export to file"
 msgstr "파일로 내보내기"
 
@@ -1111,7 +1200,6 @@ msgid "Fill"
 msgstr "채우기"
 
 #: src/components/ColorSetChooser.tsx:413
-#: src/components/CustomColorBrandCreator.tsx:394
 msgid "Fill in the required fields"
 msgstr "필수 필드를 입력하세요"
 
@@ -1135,19 +1223,22 @@ msgstr "저장된 색상 혼합을 명암 단계별로 필터링"
 msgid "Fine detail"
 msgstr "미세 디테일"
 
-#: src/components/ml-model/OnnxModelSelect.tsx:58
 #: src/components/ml-model/OnnxModelSelect.tsx:86
 #: src/components/ml-model/OnnxModelSelect.tsx:118
 msgid "Finest"
 msgstr "최정밀"
 
-#: src/components/CustomColorBrandCreator.tsx:217
+#: src/components/CustomColorBrandCreator.tsx:273
 msgid "Finish editing"
 msgstr "편집 완료"
 
 #: src/components/ImageSimplifier.tsx:138
 msgid "Focal point instructions"
 msgstr "초점 안내"
+
+#: src/components/color/CompareMixtureDrawer.tsx:395
+msgid "For a closer match"
+msgstr "더 가깝게 맞추려면"
 
 #: src/components/image-editor/CropEditorControls.tsx:36
 msgid "Free"
@@ -1161,7 +1252,7 @@ msgstr "최대 필압"
 msgid "Full strength"
 msgstr "희석 없음"
 
-#: src/components/image-editor/AdjustColorsEditorControls.tsx:297
+#: src/components/image-editor/AdjustColorsEditorControls.tsx:320
 msgid "Gamma"
 msgstr "감마"
 
@@ -1173,11 +1264,11 @@ msgstr "코드 받기"
 msgid "Gifted membership"
 msgstr "선물받은 멤버십"
 
-#: src/components/ColorSetChooser.tsx:632
+#: src/components/ColorSetChooser.tsx:633
 msgid "Give your color set a name for easy access."
 msgstr "쉽게 찾을 수 있도록 색상 세트에 이름을 지정하세요."
 
-#: src/components/ImageColorPicker.tsx:371
+#: src/components/ImageColorPicker.tsx:420
 msgid "Glazing"
 msgstr "글레이징"
 
@@ -1210,7 +1301,11 @@ msgstr "도움말"
 msgid "High pass"
 msgstr "하이 패스"
 
-#: src/components/messages.ts:87
+#: src/components/ImageColorPicker.tsx:375
+msgid "Highlight"
+msgstr "강조 표시"
+
+#: src/components/messages.ts:83
 msgid "Highlights"
 msgstr "하이라이트"
 
@@ -1218,13 +1313,17 @@ msgstr "하이라이트"
 msgid "Horizontal"
 msgstr "가로"
 
+#: src/components/ImageColorPicker.tsx:386
+msgid "How closely an area must match the target color to be highlighted. Lower values highlight more areas."
+msgstr "영역이 강조 표시되려면 대상 색상과 얼마나 일치해야 하는지를 설정합니다. 값이 낮을수록 더 많은 영역이 강조 표시됩니다."
+
+#: src/components/color/CompareMixtureDrawer.tsx:236
+msgid "If the color changes as it dries, let the swatch dry first. Take a photo in even light. Include some white paper or canvas in the photo so you can set the white point."
+msgstr "마르면서 색이 변한다면 먼저 견본을 말리세요. 빛이 고르게 비치는 곳에서 사진을 찍으세요. 화이트 포인트를 설정할 수 있도록 사진에 흰 종이나 캔버스 일부가 나오게 하세요."
+
 #: src/components/ColorSetChooser.tsx:249
 msgid "If you don't save, changes to the color set may be lost."
 msgstr "저장하지 않으면 색상 세트에 대한 변경 사항이 손실될 수 있습니다."
-
-#: src/components/color/CompareMixtureDrawer.tsx:167
-msgid "If your paint changes color as it dries, wait until the swatch is dry. Take the photo in even light, with some of the white paper or canvas showing and no shadows or glare."
-msgstr "물감이 마르면서 색이 변한다면 색상 견본이 마를 때까지 기다리세요. 흰 종이나 캔버스의 일부가 보이도록 하고, 그림자나 빛 반사가 없는 고른 조명 아래에서 사진을 찍으세요."
 
 #: src/components/ImagesCompare.tsx:173
 msgid "Image ranking"
@@ -1238,7 +1337,7 @@ msgstr "백업 가져오기"
 msgid "Import backup?"
 msgstr "백업을 가져오시겠습니까?"
 
-#: src/components/CustomColorBrandCreator.tsx:453
+#: src/components/CustomColorBrandCreator.tsx:603
 msgid "Import from file"
 msgstr "파일에서 가져오기"
 
@@ -1270,15 +1369,11 @@ msgstr "ArtistAssistApp 설치"
 msgid "Install update"
 msgstr "업데이트 설치"
 
-#: src/components/ml-model/OnnxModelSelect.tsx:79
-msgid "Instant"
-msgstr "즉시"
-
-#: src/components/image-editor/AdjustColorsEditorControls.tsx:368
+#: src/components/image-editor/AdjustColorsEditorControls.tsx:391
 msgid "Intended color temperature (K)"
 msgstr "의도된 색온도(K)"
 
-#: src/components/CustomColorBrandCreator.tsx:348
+#: src/components/CustomColorBrandCreator.tsx:470
 msgid "Invalid custom color brand file"
 msgstr "유효하지 않은 사용자 지정 색상 브랜드 파일"
 
@@ -1295,9 +1390,9 @@ msgid "It can be difficult to choose between multiple images. Comparing each ima
 msgstr "여러 이미지 중에서 선택하는 것은 어려울 수 있습니다. 각 이미지를 다른 이미지와 쌍으로 비교하면 선택이 단순화되고 가장 선호하는 이미지를 식별하는 데 도움이 됩니다."
 
 #: src/components/color/AddToPaletteButton.tsx:49
-#: src/components/color/PaletteColorMixtureCard.tsx:138
-#: src/components/ColorSetChooser.tsx:795
-#: src/components/CustomColorBrandCreator.tsx:532
+#: src/components/color/PaletteColorMixtureCard.tsx:141
+#: src/components/ColorSetChooser.tsx:797
+#: src/components/CustomColorBrandCreator.tsx:727
 #: src/components/image/RecentImageCard.tsx:125
 #: src/components/palette/PaletteGrid.tsx:157
 msgid "Keep"
@@ -1340,7 +1435,7 @@ msgstr "마지막 사용: {dateText}"
 msgid "Left to compare: {unfinishedGamesSize}"
 msgstr "비교 남은 개수: {unfinishedGamesSize}"
 
-#: src/components/ImageColorPicker.tsx:548
+#: src/components/ImageColorPicker.tsx:598
 msgid "Less"
 msgstr "간략히"
 
@@ -1348,7 +1443,7 @@ msgstr "간략히"
 msgid "Light"
 msgstr "경량"
 
-#: src/components/messages.ts:86
+#: src/components/messages.ts:82
 msgid "Light tones"
 msgstr "밝은 톤"
 
@@ -1393,11 +1488,11 @@ msgstr "러프 페인팅"
 msgid "Loose painting is available only to paid Patreon members"
 msgstr "러프 페인팅은 유료 Patreon 회원만 사용할 수 있습니다"
 
-#: src/components/image-editor/AdjustColorsEditorControls.tsx:273
+#: src/components/image-editor/AdjustColorsEditorControls.tsx:296
 msgid "Low input and high input"
 msgstr "낮은 입력과 높은 입력"
 
-#: src/components/image-editor/AdjustColorsEditorControls.tsx:317
+#: src/components/image-editor/AdjustColorsEditorControls.tsx:340
 msgid "Low output and high output"
 msgstr "낮은 출력 및 높은 출력"
 
@@ -1435,7 +1530,7 @@ msgid "Medium"
 msgstr "중간"
 
 #: src/components/color-set/MergeColorSetsDrawer.tsx:96
-#: src/components/ColorSetChooser.tsx:776
+#: src/components/ColorSetChooser.tsx:778
 msgid "Merge"
 msgstr "병합"
 
@@ -1443,12 +1538,12 @@ msgstr "병합"
 msgid "Merge color sets"
 msgstr "색상 세트 병합"
 
-#: src/components/image-editor/AdjustColorsEditorControls.tsx:295
-#: src/components/messages.ts:85
+#: src/components/image-editor/AdjustColorsEditorControls.tsx:318
+#: src/components/messages.ts:81
 msgid "Midtones"
 msgstr "미드톤"
 
-#: src/components/color/ColorMixtureDescription.tsx:70
+#: src/components/color/ColorMixtureDescription.tsx:75
 msgid "Mix colors in a <0>{partsRatioText} ratio</0>"
 msgstr "<0>{partsRatioText} 비율</0>로 색상 혼합"
 
@@ -1461,31 +1556,35 @@ msgid "Mix paint and water in a <0>{ratioText} ratio</0>"
 msgstr "물감과 물을 <0>{ratioText} 비율</0>로 혼합"
 
 #: src/components/color/ConsistencyDescription.tsx:123
-msgid "Mix the paint with a glazing medium, such as linseed oil, to apply a thinner, more transparent layer"
-msgstr "아마씨유 같은 글레이징 미디엄과 물감을 섞어 더 얇고 투명한 레이어를 올리세요"
+msgid "Mix the paint with a glazing medium, such as linseed oil, to apply a thinner, more transparent layer. The fraction shows how much color to aim for: 1/2 has more color than 1/4."
+msgstr "아마인유 같은 글레이징 미디엄을 물감에 섞어 더 얇고 투명한 레이어를 바르세요. 분수는 목표 색의 강도를 나타냅니다. 1/2은 1/4보다 색이 진합니다."
 
 #: src/components/color/ConsistencyDescription.tsx:130
-msgid "Mix the paint with an acrylic glazing medium to apply a thinner, more transparent layer"
-msgstr "아크릴 글레이징 미디엄과 물감을 섞어 더 얇고 투명한 레이어를 올리세요"
+msgid "Mix the paint with an acrylic glazing medium to apply a thinner, more transparent layer. The fraction shows how much color to aim for: 1/2 has more color than 1/4."
+msgstr "아크릴 글레이징 미디엄을 물감에 섞어 더 얇고 투명한 레이어를 바르세요. 분수는 목표 색의 강도를 나타냅니다. 1/2은 1/4보다 색이 진합니다."
 
 #: src/components/color/ColorMatchCard.tsx:154
-#: src/components/color/PaletteColorMixtureCard.tsx:164
+#: src/components/color/PaletteColorMixtureCard.tsx:167
 msgid "Mix this color into every mixture."
 msgstr "이 색상을 모든 혼합에 섞습니다."
 
-#: src/components/color/CompareMixtureDrawer.tsx:243
-msgid "Mix well and take a new photo"
-msgstr "잘 섞은 뒤 새 사진을 찍으세요"
+#: src/components/color/CompareMixtureDrawer.tsx:107
+msgid "Mix your color with white in a {tintRatio} ratio and paint a swatch"
+msgstr "자신의 색상을 흰색과 {tintRatio} 비율로 섞고 견본을 칠하세요"
 
-#: src/components/ColorMixer.tsx:164
+#: src/components/color/CompareMixtureDrawer.tsx:110
+msgid "Mix your color with white in a {tintRatio} ratio. Paint a swatch at {thickness} of full thickness."
+msgstr "자신의 색상을 흰색과 {tintRatio} 비율로 섞으세요. 전체 두께의 {thickness}로 견본을 칠하세요."
+
+#: src/components/ColorMixer.tsx:161
 msgid "Mix your colors in any proportions so you don't waste real paints"
 msgstr "실제 물감을 낭비하지 않도록 원하는 비율로 색상을 혼합하세요"
 
-#: src/components/color/ReflectanceChartDrawer.tsx:99
+#: src/components/color/ReflectanceChartDrawer.tsx:105
 msgid "Mixture"
 msgstr "혼합"
 
-#: src/components/color/ReflectanceChartDrawer.tsx:113
+#: src/components/color/ReflectanceChartDrawer.tsx:119
 #: src/components/image-editor/ColorizeEditorControls.tsx:80
 #: src/components/image-editor/RemoveBackgroundEditorControls.tsx:69
 #: src/components/image-editor/RestoreEditorControls.tsx:64
@@ -1495,14 +1594,13 @@ msgstr "혼합"
 msgid "Mode"
 msgstr "모드"
 
-#: src/components/ImageColorPicker.tsx:548
+#: src/components/ImageColorPicker.tsx:598
 msgid "More"
 msgstr "더 보기"
 
 #: src/components/ColorMixingChart.tsx:217
 #: src/components/image/ImageSaveButton.tsx:66
 #: src/components/image/ImageToolbar.tsx:217
-#: src/components/ImageColorPicker.tsx:354
 #: src/components/ImageLimitedPalette.tsx:181
 msgid "More actions"
 msgstr "추가 작업"
@@ -1511,25 +1609,25 @@ msgstr "추가 작업"
 msgid "Mosaic"
 msgstr "모자이크"
 
-#: src/components/color/CompareMixtureDrawer.tsx:137
+#: src/components/color/CompareMixtureDrawer.tsx:70
 msgid "Move the squares so they do not overlap"
 msgstr "사각형이 겹치지 않도록 이동하세요"
 
-#: src/components/color/CompareMixtureDrawer.tsx:135
+#: src/components/color/CompareMixtureDrawer.tsx:68
 msgid "Move the white point to the white paper or canvas, away from shadows and glare"
 msgstr "화이트 포인트를 흰 종이나 캔버스 위의 그림자나 빛 반사가 없는 곳으로 이동하세요"
 
-#: src/components/ColorSetChooser.tsx:631
-#: src/components/CustomColorBrandCreator.tsx:196
-#: src/components/CustomColorBrandCreator.tsx:510
+#: src/components/ColorSetChooser.tsx:632
+#: src/components/CustomColorBrandCreator.tsx:243
+#: src/components/CustomColorBrandCreator.tsx:705
 msgid "Name"
 msgstr "이름"
 
-#: src/components/CustomColorBrandCreator.tsx:513
+#: src/components/CustomColorBrandCreator.tsx:708
 msgid "Name a brand"
 msgstr "브랜드 이름 지정"
 
-#: src/components/ColorSetChooser.tsx:635
+#: src/components/ColorSetChooser.tsx:636
 msgid "Name a color set"
 msgstr "색상 세트 이름 지정"
 
@@ -1566,7 +1664,7 @@ msgstr "새 크기: {outputWidth} × {outputHeight}"
 msgid "Next charge date"
 msgstr "다음 결제일"
 
-#: src/components/color/CompareMixtureDrawer.tsx:251
+#: src/components/color/CompareMixtureDrawer.tsx:353
 msgid "No better match found. Check the swatch and lighting."
 msgstr "더 잘 일치하는 조합을 찾지 못했습니다. 색상 견본과 조명을 확인하세요."
 
@@ -1583,7 +1681,7 @@ msgstr "어떤 색상 혼합도 그대로의 언더레이어보다 낫지 않습
 msgid "No color mixtures match the filter"
 msgstr "필터에 맞는 색상 혼합이 없습니다"
 
-#: src/components/ImageColorPicker.tsx:282
+#: src/components/ImageColorPicker.tsx:311
 msgid "No palette colors matched the current color set and settings"
 msgstr "현재 색상 세트 및 설정과 일치하는 팔레트 색상이 없습니다"
 
@@ -1604,6 +1702,11 @@ msgstr "북부 르네상스"
 msgid "Not sure which email Patreon uses? Check your <0>Patreon basic settings</0>."
 msgstr "Patreon에서 어떤 이메일을 사용하는지 잘 모르겠나요? <0>Patreon 기본 설정</0>을 확인해 보세요."
 
+#: src/components/ImageTonalValues.tsx:147
+#: src/components/ImageTonalValues.tsx:150
+msgid "Notan"
+msgstr "노탄"
+
 #: src/components/share/ShareModal.tsx:96
 msgid "Nothing to share"
 msgstr "공유할 항목이 없습니다"
@@ -1616,7 +1719,7 @@ msgstr "그림의 붓 터치 수"
 msgid "Number of cells on the smaller side (vertical or horizontal)"
 msgstr "더 작은 쪽의 셀 수(수직 또는 수평)"
 
-#: src/components/image-editor/AdjustColorsEditorControls.tsx:107
+#: src/components/image-editor/AdjustColorsEditorControls.tsx:113
 msgid "Off"
 msgstr "꺼짐"
 
@@ -1636,7 +1739,7 @@ msgstr "대각선에는 희석하지 않은 순색이 있습니다. 대각선 �
 msgid "On the diagonal are the pure colors at full strength. Off the diagonal is each pair mixed in a 1:1 ratio."
 msgstr "대각선에는 희석하지 않은 순색이 있습니다. 대각선 바깥에는 각 쌍을 1:1 비율로 혼합한 것이 있습니다."
 
-#: src/components/ColorSetChooser.tsx:654
+#: src/components/ColorSetChooser.tsx:655
 msgid "Only a limited number of color brands are available in the free version"
 msgstr "무료 버전에서는 제한된 수의 색상 브랜드만 사용할 수 있습니다"
 
@@ -1685,7 +1788,7 @@ msgstr "또는 최근 사진에서 선택"
 msgid "Original"
 msgstr "원본"
 
-#: src/components/image-editor/AdjustColorsEditorControls.tsx:339
+#: src/components/image-editor/AdjustColorsEditorControls.tsx:362
 msgid "Original color temperature (K)"
 msgstr "원본 색온도(K)"
 
@@ -1694,11 +1797,11 @@ msgstr "원본 색온도(K)"
 msgid "Outline"
 msgstr "윤곽선"
 
-#: src/components/image-editor/AdjustColorsEditorControls.tsx:315
+#: src/components/image-editor/AdjustColorsEditorControls.tsx:338
 msgid "Output levels"
 msgstr "출력 수준"
 
-#: src/components/color/ColorMixtureDescription.tsx:133
+#: src/components/color/ColorMixtureDescription.tsx:150
 msgid "over"
 msgstr "위에"
 
@@ -1707,9 +1810,25 @@ msgstr "위에"
 msgid "Paint"
 msgstr "그림으로 변환"
 
-#: src/components/color/CompareMixtureDrawer.tsx:161
-msgid "Paint a swatch of your mix at full strength on white paper or canvas. For a wash or thin layer, test the mix before you thin it."
-msgstr "혼합한 물감을 희석하지 않은 상태로 흰 종이나 캔버스에 칠해 색상 견본을 만드세요. 워시 기법을 사용하거나 얇게 칠할 때도 물감을 희석하기 전에 혼합 색상을 확인하세요."
+#: src/components/color/CompareMixtureDrawer.tsx:406
+msgid "Paint a fresh swatch and take another photo"
+msgstr "새 견본을 칠하고 사진을 한 장 더 찍으세요"
+
+#: src/components/color/CompareMixtureDrawer.tsx:123
+msgid "Paint a swatch at {thickness} of full thickness"
+msgstr "전체 두께의 {thickness}로 견본을 칠하세요"
+
+#: src/components/color/CompareMixtureDrawer.tsx:117
+msgid "Paint a swatch of your mix"
+msgstr "혼합한 색상으로 견본을 칠하세요"
+
+#: src/components/color/CompareMixtureDrawer.tsx:121
+msgid "Paint a wash using a {ratio} ratio of paint to water"
+msgstr "물감과 물을 {ratio} 비율로 섞어 희석한 견본을 칠하세요"
+
+#: src/components/color/CompareMixtureDrawer.tsx:230
+msgid "Paint over the same background color as in the recipe"
+msgstr "레시피에 표시된 것과 같은 배경색 위에 칠하세요"
 
 #: src/components/ImagePainting.tsx:162
 msgid "Painting"
@@ -1739,14 +1858,22 @@ msgstr "Patreon 멤버십 확인 실패"
 msgid "Patron status"
 msgstr "후원자 상태"
 
-#: src/components/image-editor/AdjustColorsEditorControls.tsx:104
-#: src/components/image-editor/AdjustColorsEditorControls.tsx:202
+#: src/components/ml-model/OnnxModelSelect.tsx:65
+msgid "Pen"
+msgstr "펜"
+
+#: src/components/ml-model/OnnxModelSelect.tsx:58
+msgid "Pencil"
+msgstr "연필"
+
+#: src/components/image-editor/AdjustColorsEditorControls.tsx:110
+#: src/components/image-editor/AdjustColorsEditorControls.tsx:232
 msgid "Percentile"
 msgstr "백분위수"
 
-#: src/components/image-editor/AdjustColorsEditorControls.tsx:177
-msgid "Percentile: White balance from brightest areas, good for most photos. Reference: Manual white balance using selected white area. Auto: Sets the black and white points of each color channel, good for faded photos."
-msgstr "백분위수: 가장 밝은 영역을 기준으로 화이트 밸런스를 조정하며, 대부분의 사진에 적합합니다. 참조: 선택한 흰색 영역을 사용해 화이트 밸런스를 수동으로 조정합니다. 자동: 각 색상 채널의 검은점과 흰점을 설정하며, 빛바랜 사진에 적합합니다."
+#: src/components/image-editor/AdjustColorsEditorControls.tsx:207
+msgid "Percentile uses the brightest areas in each color channel and works well for most photos. Reference uses a detected white area that you can change. Auto sets the black and white points of each channel and works well for faded photos."
+msgstr "백분위수는 각 색상 채널의 가장 밝은 영역을 사용하며 대부분의 사진에 적합합니다. 참조는 감지된 흰색 영역을 사용하며 변경할 수 있습니다. 자동은 각 채널의 블랙 포인트와 화이트 포인트를 설정하며 빛바랜 사진에 적합합니다."
 
 #: src/components/Help.tsx:191
 msgid "Persistent storage"
@@ -1776,9 +1903,13 @@ msgstr "사진을 볼 수 없습니다. 클라우드 저장소에서 복원하�
 msgid "Photo unavailable. Select the original again to repair it."
 msgstr "사진을 볼 수 없습니다. 복구하려면 원본을 다시 선택하세요."
 
-#: src/components/color/CompareMixtureDrawer.tsx:184
+#: src/components/color/CompareMixtureDrawer.tsx:251
 msgid "Photo with squares on the white point and your mix"
 msgstr "화이트 포인트와 혼합한 물감 위에 사각형이 표시된 사진"
+
+#: src/components/color/WhitePointPicker.tsx:62
+msgid "Pick"
+msgstr "선택"
 
 #: src/components/empty/EmptyPalette.tsx:44
 msgid "Pick a target color"
@@ -1885,32 +2016,40 @@ msgstr "등급: {player1RatingText}"
 msgid "Rating: {player2RatingText}"
 msgstr "등급: {player2RatingText}"
 
-#: src/components/ColorMixer.tsx:188
+#: src/components/ColorMixer.tsx:185
 msgid "Ratio"
 msgstr "비율"
+
+#: src/components/color/MixingRatioHelp.tsx:68
+msgid "Ratios are a starting point. Add stronger paints a little at a time and adjust by eye."
+msgstr "비율은 출발점입니다. 착색력이 강한 물감은 조금씩 넣고 눈으로 보면서 조정하세요."
 
 #: src/components/ImageStyleTransfer.tsx:69
 msgid "Realism"
 msgstr "사실주의"
 
-#: src/components/ImageEditor.tsx:332
+#: src/components/color/MixingRatioHelp.tsx:116
+msgid "Red"
+msgstr "빨강"
+
+#: src/components/ImageEditor.tsx:346
 msgid "Redo"
 msgstr "다시 실행"
 
-#: src/components/ImageColorPicker.tsx:438
+#: src/components/ImageColorPicker.tsx:487
 msgid "Reduce color palette to"
 msgstr "줄일 색상 수"
 
-#: src/components/ImageColorPicker.tsx:457
+#: src/components/ImageColorPicker.tsx:506
 msgid "Reduce colors"
 msgstr "색상 감소"
 
-#: src/components/ImageColorPicker.tsx:455
+#: src/components/ImageColorPicker.tsx:504
 msgid "Reduce the number of colors in the photo."
 msgstr "사진 속 색상 수를 줄이세요."
 
 #: src/components/color/ColorSwatchDrawer.tsx:92
-#: src/components/image-editor/AdjustColorsEditorControls.tsx:105
+#: src/components/image-editor/AdjustColorsEditorControls.tsx:111
 msgid "Reference"
 msgstr "참조"
 
@@ -1919,7 +2058,7 @@ msgid "Reference photo"
 msgstr "참조 사진"
 
 #: src/components/color/ColorMatchCard.tsx:132
-#: src/components/ColorMixer.tsx:256
+#: src/components/ColorMixer.tsx:249
 msgid "Reflectance"
 msgstr "반사율"
 
@@ -1927,11 +2066,15 @@ msgstr "반사율"
 msgid "Reload"
 msgstr "새로 고침"
 
+#: src/components/color/UndertoneEditor.tsx:185
+msgid "Remove"
+msgstr "제거"
+
 #: src/components/cloud/CloudFeedbackHandler.tsx:80
 msgid "Remove and continue"
 msgstr "제거하고 계속하기"
 
-#: src/components/image-editor/RemoveBackgroundEditorControls.tsx:136
+#: src/components/image-editor/RemoveBackgroundEditorControls.tsx:131
 #: src/components/messages.ts:55
 msgid "Remove background"
 msgstr "배경 제거"
@@ -1957,12 +2100,6 @@ msgstr "노이즈와 입자감을 제거합니다"
 msgid "Removing objects is available only to paid Patreon members"
 msgstr "개체 제거는 유료 Patreon 회원만 사용할 수 있습니다"
 
-#: src/components/CustomColorBrandCreator.tsx:184
-#: src/components/CustomColorBrandCreator.tsx:192
-#: src/components/CustomColorBrandCreator.tsx:195
-msgid "Required"
-msgstr "필수"
-
 #: src/components/install/InstallDrawer.tsx:124
 msgid "Requires iOS 17+ or iPadOS 17+."
 msgstr "iOS 17+ 또는 iPadOS 17+이 필요합니다."
@@ -1975,8 +2112,8 @@ msgstr "macOS Sonoma 및 이후 버전이 필요합니다."
 msgid "Resend code"
 msgstr "코드 재전송"
 
-#: src/components/ImageEditor.tsx:336
-#: src/components/ImageEditor.tsx:341
+#: src/components/ImageEditor.tsx:350
+#: src/components/ImageEditor.tsx:355
 #: src/components/settings/ResetSettingsButton.tsx:53
 msgid "Reset"
 msgstr "재설정"
@@ -2022,24 +2159,24 @@ msgstr "회전"
 msgid "Rotate clockwise"
 msgstr "시계 방향으로 회전"
 
-#: src/components/ImageColorPicker.tsx:301
+#: src/components/ImageColorPicker.tsx:330
 msgid "Sample size"
 msgstr "표본 크기"
 
-#: src/components/image-editor/AdjustColorsEditorControls.tsx:247
+#: src/components/image-editor/AdjustColorsEditorControls.tsx:270
 msgid "Saturation (%)"
 msgstr "채도(%)"
 
 #: src/components/ColorMixingChart.tsx:158
 #: src/components/ColorSetChooser.tsx:250
-#: src/components/CustomColorBrandCreator.tsx:518
+#: src/components/CustomColorBrandCreator.tsx:713
 #: src/components/image/ImageSaveButton.tsx:40
 #: src/components/image/ImageToolbar.tsx:140
 #: src/components/ImageLimitedPalette.tsx:153
 msgid "Save"
 msgstr "저장"
 
-#: src/components/ColorSetChooser.tsx:758
+#: src/components/ColorSetChooser.tsx:760
 msgid "Save & continue"
 msgstr "저장 및 계속"
 
@@ -2051,7 +2188,7 @@ msgstr "백업 저장"
 msgid "Save changes to the color set?"
 msgstr "색상 세트에 대한 변경 사항을 저장하시겠습니까?"
 
-#: src/components/ColorSetChooser.tsx:753
+#: src/components/ColorSetChooser.tsx:755
 msgid "Save the changes to this color set"
 msgstr "이 색상 세트에 대한 변경 사항을 저장합니다"
 
@@ -2059,11 +2196,11 @@ msgstr "이 색상 세트에 대한 변경 사항을 저장합니다"
 msgid "Seascape"
 msgstr "바다 풍경"
 
-#: src/components/CustomColorBrandCreator.tsx:492
+#: src/components/CustomColorBrandCreator.tsx:685
 msgid "Select a color brand"
 msgstr "색상 브랜드를 선택하세요"
 
-#: src/components/ColorSetChooser.tsx:617
+#: src/components/ColorSetChooser.tsx:618
 msgid "Select a color set"
 msgstr "색상 세트 선택"
 
@@ -2071,7 +2208,7 @@ msgstr "색상 세트 선택"
 msgid "Select a reference photo from your device to paint from"
 msgstr "기기에서 그림을 그릴 참조 사진을 선택하세요"
 
-#: src/components/ColorSetChooser.tsx:671
+#: src/components/ColorSetChooser.tsx:672
 msgid "Select a standard or custom color set"
 msgstr "표준 또는 사용자 지정 색상 세트 선택"
 
@@ -2079,16 +2216,16 @@ msgstr "표준 또는 사용자 지정 색상 세트 선택"
 msgid "Select a style to transfer to your reference photo"
 msgstr "참조 사진에 적용할 스타일을 선택하세요"
 
-#: src/components/ColorSetChooser.tsx:608
-#: src/components/CustomColorBrandCreator.tsx:503
+#: src/components/ColorSetChooser.tsx:609
+#: src/components/CustomColorBrandCreator.tsx:697
 msgid "Select an art medium"
 msgstr "미술 재료를 선택하세요"
 
-#: src/components/CustomColorBrandCreator.tsx:441
+#: src/components/CustomColorBrandCreator.tsx:591
 msgid "Select an image that contains a color chart"
 msgstr "색상 차트가 포함된 이미지를 선택합니다"
 
-#: src/components/ImageEditor.tsx:297
+#: src/components/ImageEditor.tsx:311
 msgid "Select an image to edit"
 msgstr "편집할 이미지를 선택하세요"
 
@@ -2096,7 +2233,7 @@ msgstr "편집할 이미지를 선택하세요"
 msgid "Select art medium"
 msgstr "미술 재료 선택"
 
-#: src/components/ColorSetChooser.tsx:692
+#: src/components/ColorSetChooser.tsx:693
 msgid "Select at least one color"
 msgstr "색상을 하나 이상 선택하세요"
 
@@ -2104,7 +2241,7 @@ msgstr "색상을 하나 이상 선택하세요"
 msgid "Select at least one color before saving the color set."
 msgstr "색상 세트를 저장하기 전에 최소 한 가지 색상을 선택하세요."
 
-#: src/components/ColorSetChooser.tsx:641
+#: src/components/ColorSetChooser.tsx:642
 msgid "Select at least one color brand"
 msgstr "색상 브랜드를 하나 이상 선택하세요"
 
@@ -2112,7 +2249,7 @@ msgstr "색상 브랜드를 하나 이상 선택하세요"
 msgid "Select brands"
 msgstr "브랜드 선택"
 
-#: src/components/ColorSetChooser.tsx:640
+#: src/components/ColorSetChooser.tsx:641
 msgid "Select brands that you use."
 msgstr "사용하는 브랜드를 선택하세요."
 
@@ -2120,7 +2257,7 @@ msgstr "사용하는 브랜드를 선택하세요."
 msgid "Select color"
 msgstr "색상 선택"
 
-#: src/components/TwoColorGradient.tsx:149
+#: src/components/TwoColorGradient.tsx:150
 msgid "Select color pairs to chart every mixing ratio and consistency"
 msgstr "모든 혼합 비율과 농도를 차트로 보려면 색상 쌍을 선택하세요"
 
@@ -2145,12 +2282,12 @@ msgstr "최근 브랜드에서 선택"
 msgid "Select from your recent color sets"
 msgstr "최근 색상 세트에서 선택"
 
-#: src/components/ColorSetChooser.tsx:616
+#: src/components/ColorSetChooser.tsx:617
 msgid "Select from your recent color sets or create a new one."
 msgstr "최근 색상 세트에서 선택하거나 새 색상 세트를 만듭니다."
 
-#: src/components/CustomColorBrandCreator.tsx:446
-#: src/components/ImageEditor.tsx:301
+#: src/components/CustomColorBrandCreator.tsx:596
+#: src/components/ImageEditor.tsx:315
 msgid "Select image"
 msgstr "이미지 선택"
 
@@ -2166,7 +2303,7 @@ msgstr "쌍별 비교로 순위를 매길 이미지를 선택하세요"
 msgid "Select language"
 msgstr "언어 선택"
 
-#: src/components/ColorMixer.tsx:214
+#: src/components/ColorMixer.tsx:207
 msgid "Select part"
 msgstr "비율 선택"
 
@@ -2187,17 +2324,13 @@ msgstr "스타일 이미지 선택"
 msgid "Select the color sets you want to merge. A new color set will be created that includes all the colors from the selected sets."
 msgstr "합치고 싶은 색상 세트를 선택하세요. 선택한 색상 세트의 모든 색상을 포함하는 새로운 색상 세트가 생성됩니다."
 
-#: src/components/TwoColorGradient.tsx:162
+#: src/components/TwoColorGradient.tsx:163
 msgid "Select the first color"
 msgstr "첫 번째 색상을 선택하세요"
 
-#: src/components/TwoColorGradient.tsx:171
+#: src/components/TwoColorGradient.tsx:172
 msgid "Select the second color"
 msgstr "두 번째 색상을 선택하세요"
-
-#: src/components/ColorMixer.tsx:196
-msgid "Select up to {MAX_COLORS} colors to mix and specify the part of each color in the resulting mix"
-msgstr "혼합할 색상을 최대 {MAX_COLORS}개까지 선택하고 결과 혼합에서 각 색상의 비율을 지정하세요"
 
 #: src/components/empty/EmptyColorSet.tsx:99
 msgid "Select your art medium, color brands, and colors"
@@ -2241,49 +2374,45 @@ msgid "Set as reference"
 msgstr "참조로 설정"
 
 #: src/components/color/ColorMatchCard.tsx:145
-#: src/components/color/PaletteColorMixtureCard.tsx:155
+#: src/components/color/PaletteColorMixtureCard.tsx:158
 msgid "Set as underlayer"
 msgstr "언더레이어로 설정"
 
 #: src/components/color/ColorMatchCard.tsx:141
-#: src/components/color/PaletteColorMixtureCard.tsx:151
+#: src/components/color/PaletteColorMixtureCard.tsx:154
 msgid "Set as underlayer for blending."
 msgstr "블렌딩용 언더레이어로 설정합니다."
 
 #: src/components/color/ColorMatchCard.tsx:141
-#: src/components/color/PaletteColorMixtureCard.tsx:151
+#: src/components/color/PaletteColorMixtureCard.tsx:154
 msgid "Set as underlayer for glazing."
 msgstr "글레이징용 언더레이어로 설정합니다."
 
 #: src/components/color/ColorMatchCard.tsx:157
-#: src/components/color/PaletteColorMixtureCard.tsx:167
+#: src/components/color/PaletteColorMixtureCard.tsx:170
 msgid "Set as unifying color"
 msgstr "통합 색상으로 설정"
 
-#: src/components/messages.ts:84
+#: src/components/messages.ts:80
 msgid "Shadows"
 msgstr "그림자"
 
-#: src/components/image-editor/AdjustColorsEditorControls.tsx:271
+#: src/components/image-editor/AdjustColorsEditorControls.tsx:294
 msgid "Shadows and highlights"
 msgstr "그림자와 하이라이트"
 
-#: src/components/ColorSetChooser.tsx:814
+#: src/components/ColorSetChooser.tsx:816
 #: src/components/share/ShareModal.tsx:81
 msgid "Share"
 msgstr "공유"
 
-#: src/components/ColorSetChooser.tsx:811
+#: src/components/ColorSetChooser.tsx:813
 msgid "Share this color set"
 msgstr "이 색상 세트 공유"
 
 #: src/components/share/ShareModal.tsx:60
 msgid "Share your color set"
 msgstr "색상 세트 공유"
-
-#: src/components/ml-model/OnnxModelSelect.tsx:65
-msgid "Sharp"
-msgstr "선명"
 
 #: src/components/image-editor/SharpenEditorControls.tsx:95
 #: src/components/messages.ts:59
@@ -2294,7 +2423,7 @@ msgstr "선명하게"
 msgid "Show all"
 msgstr "모두 표시"
 
-#: src/components/ImageColorPicker.tsx:346
+#: src/components/ImageColorPicker.tsx:371
 msgid "Show areas on the photo that match this color."
 msgstr "사진에서 이 색상과 일치하는 영역을 표시합니다."
 
@@ -2302,15 +2431,11 @@ msgstr "사진에서 이 색상과 일치하는 영역을 표시합니다."
 msgid "Show grid"
 msgstr "그리드 표시"
 
-#: src/components/ImageColorPicker.tsx:345
-msgid "Show matching areas"
-msgstr "일치 영역 표시"
-
 #: src/components/ImageChooser.tsx:154
 msgid "Show older photos"
 msgstr "이전 사진 보기"
 
-#: src/components/color/PaletteColorMixtureCard.tsx:128
+#: src/components/color/PaletteColorMixtureCard.tsx:131
 msgid "Show on photo"
 msgstr "사진에 표시"
 
@@ -2318,7 +2443,7 @@ msgstr "사진에 표시"
 msgid "Show or hide diagonal lines"
 msgstr "대각선 표시 또는 숨기기"
 
-#: src/components/color/PaletteColorMixtureCard.tsx:122
+#: src/components/color/PaletteColorMixtureCard.tsx:125
 msgid "Show this color on the reference photo."
 msgstr "참조 사진에 이 색상을 표시합니다."
 
@@ -2326,11 +2451,12 @@ msgstr "참조 사진에 이 색상을 표시합니다."
 msgid "Sign in required"
 msgstr "로그인 필요"
 
-#: src/components/color/ReflectanceChartDrawer.tsx:98
+#: src/components/color/ReflectanceChartDrawer.tsx:104
+#: src/components/ImageColorPicker.tsx:383
 msgid "Similarity"
 msgstr "유사성"
 
-#: src/components/color/ReflectanceChartDrawer.tsx:115
+#: src/components/color/ReflectanceChartDrawer.tsx:121
 msgid "Similarity mode compares the target and suggested colors. In Mixture mode, the parts of the color that make up the mixture are displayed."
 msgstr "유사성 모드는 대상 색상과 제안된 색상을 비교합니다. 혼합 모드에서는 혼합을 구성하는 색상의 비율이 표시됩니다."
 
@@ -2354,7 +2480,7 @@ msgstr "서로 다른 색상의 파스텔 영역을 살짝 겹친 뒤 부드럽�
 msgid "Slightly overlap wax pastel areas of different colors and blend firmly to create a smooth transition"
 msgstr "서로 다른 색상의 왁스 파스텔 영역을 살짝 겹친 뒤 단단하게 블렌딩해 자연스러운 전환을 만드세요"
 
-#: src/components/image-editor/AdjustColorsEditorControls.tsx:204
+#: src/components/image-editor/AdjustColorsEditorControls.tsx:234
 msgid "Smaller percentile values correspond to stronger whitening"
 msgstr "백분위수 값이 작을수록 흰색 보정이 강해집니다"
 
@@ -2376,22 +2502,22 @@ msgstr "문제가 발생했습니다"
 
 #: src/components/color-set/ColorSelect.tsx:122
 #: src/components/ColorMixingChart.tsx:122
-#: src/components/ImageColorPicker.tsx:592
+#: src/components/ImageColorPicker.tsx:643
 #: src/components/palette/PaletteGrid.tsx:172
 msgid "Sort"
 msgstr "정렬"
 
-#: src/components/ImageColorPicker.tsx:496
+#: src/components/ImageColorPicker.tsx:545
 msgid "Sort by match, from highest to lowest."
 msgstr "일치도 기준으로 높은 것부터 낮은 것까지 정렬합니다."
 
-#: src/components/ImageColorPicker.tsx:501
+#: src/components/ImageColorPicker.tsx:550
 msgid "Sort by the number of colors in the mixture, from fewest to most."
 msgstr "혼합에 들어간 색상 수 기준으로 적은 것부터 많은 것까지 정렬합니다."
 
 #: src/components/color/ColorMatchCard.tsx:127
-#: src/components/color/ReflectanceChartDrawer.tsx:104
-#: src/components/ColorMixer.tsx:250
+#: src/components/color/ReflectanceChartDrawer.tsx:110
+#: src/components/ColorMixer.tsx:243
 msgid "Spectral reflectance curve"
 msgstr "스펙트럼 반사율 곡선"
 
@@ -2403,7 +2529,7 @@ msgstr "속도"
 msgid "Square cells"
 msgstr "정사각형 셀"
 
-#: src/components/ColorSetChooser.tsx:670
+#: src/components/ColorSetChooser.tsx:671
 msgid "Standard color set"
 msgstr "표준 색상 세트"
 
@@ -2452,9 +2578,9 @@ msgstr "지원되는 미술 재료:"
 msgid "Supported web browsers and operating systems"
 msgstr "지원되는 웹 브라우저 및 운영 체제"
 
-#: src/components/color/UnderlayerColorPicker.tsx:58
-#: src/components/color/UnderlayerColorPicker.tsx:64
-#: src/components/color/UnderlayerColorPicker.tsx:130
+#: src/components/color/UnderlayerColorPicker.tsx:57
+#: src/components/color/UnderlayerColorPicker.tsx:63
+#: src/components/color/UnderlayerColorPicker.tsx:124
 msgid "Surface color"
 msgstr "표면 색상"
 
@@ -2487,9 +2613,9 @@ msgstr "초점을 선택하려면 사진의 아무 곳이나 👆을 탭하세�
 msgid "Taped margin width around the painting area"
 msgstr "그림 영역 주위에 테이프로 붙인 여백 너비"
 
-#: src/components/color/CompareMixtureDrawer.tsx:144
-#: src/components/ImageColorPicker.tsx:321
-#: src/components/ImageColorPicker.tsx:333
+#: src/components/color/CompareMixtureDrawer.tsx:209
+#: src/components/ImageColorPicker.tsx:350
+#: src/components/ImageColorPicker.tsx:362
 msgid "Target color"
 msgstr "대상 색상"
 
@@ -2513,7 +2639,7 @@ msgstr "클라우드 데이터 파일이 손상되었습니다. 이 기기의 �
 msgid "The code you entered is incorrect or expired. Check the latest email from ArtistAssistApp and try again, or request a new login code."
 msgstr "입력하신 코드가 잘못되었거나 만료되었습니다. ArtistAssistApp의 최신 이메일을 확인하고 다시 시도하거나 새 로그인 코드를 요청하세요."
 
-#: src/components/color/UnderlayerColorPicker.tsx:60
+#: src/components/color/UnderlayerColorPicker.tsx:59
 msgid "The color of your paper, canvas, or painting surface."
 msgstr "종이, 캔버스, 또는 그림 표면의 색상."
 
@@ -2526,19 +2652,19 @@ msgstr "모든 필수 필드가 채워지지 않아 색상 세트를 저장할 �
 msgid "The color set can't be saved because the color data failed to load."
 msgstr "색상 데이터를 로드하지 못했기 때문에 색상 세트를 저장할 수 없습니다."
 
-#: src/components/ImageColorPicker.tsx:324
+#: src/components/ImageColorPicker.tsx:353
 msgid "The color to be mixed from your color set. Select a color by clicking a point on the image, or use the color picker popup."
 msgstr "색상 세트에서 혼합할 색상입니다. 이미지의 점을 클릭하여 색상을 선택하거나 색상 선택기 팝업을 사용합니다."
 
-#: src/components/CustomColorBrandCreator.tsx:460
+#: src/components/CustomColorBrandCreator.tsx:638
 msgid "The diameter of the circular area around the cursor, used to calculate the average color of the pixels within the area."
 msgstr "커서 주위의 원형 영역의 지름으로, 영역 내에 있는 픽셀의 평균 색상을 계산하는 데 사용됩니다."
 
-#: src/components/color/UnderlayerColorPicker.tsx:105
+#: src/components/color/UnderlayerColorPicker.tsx:99
 msgid "The dried layer you want to glaze over."
 msgstr "글레이징할 마른 레이어입니다."
 
-#: src/components/color/UnderlayerColorPicker.tsx:103
+#: src/components/color/UnderlayerColorPicker.tsx:97
 msgid "The existing pastel layer you want to blend over."
 msgstr "그 위에 블렌딩하고 싶은 기존 파스텔 레이어입니다."
 
@@ -2554,23 +2680,23 @@ msgstr "편집 중인 이미지가 교체되며, 편집한 내용은 모두 사�
 msgid "The margin is too large"
 msgstr "여백이 너무 큽니다"
 
+#: src/components/color/MixingRatioHelp.tsx:55
+msgid "The numbers follow the colors in order. See how the mix changes when you double one color."
+msgstr "숫자는 색의 순서와 같습니다. 한 색의 양을 두 배로 늘리면 혼합색이 어떻게 바뀌는지 확인하세요."
+
 #: src/components/empty/EmptyPalette.tsx:70
 msgid "There is one common palette and a separate palette for each photo"
 msgstr "공통 팔레트 하나와 사진마다 별도의 팔레트가 있습니다"
-
-#: src/components/ml-model/OnnxModelSelect.tsx:72
-msgid "Thick"
-msgstr "굵음"
 
 #: src/components/Help.tsx:153
 msgid "Third-party notices"
 msgstr "제3자 고지사항"
 
-#: src/components/ColorSetChooser.tsx:698
+#: src/components/ColorSetChooser.tsx:699
 msgid "This color brand is available only to paid Patreon members"
 msgstr "이 색상 브랜드는 유료 Patreon 회원만 사용할 수 있습니다"
 
-#: src/components/color/PaletteColorMixtureCard.tsx:123
+#: src/components/color/PaletteColorMixtureCard.tsx:126
 msgid "This color was not sampled from a photo."
 msgstr "이 색상은 사진에서 샘플링한 것이 아닙니다."
 
@@ -2626,6 +2752,11 @@ msgstr "이 스타일은 유료 Patreon 회원만 사용할 수 있습니다"
 msgid "This usually happens when you're signed in to a <0>different</0> Patreon account than the one used for your ArtistAssistApp membership."
 msgstr "보통 ArtistAssistApp 멤버십에 사용된 계정과 <0>다른</0> Patreon 계정에 로그인했을 때 발생합니다."
 
+#: src/components/color/UndertoneEditor.tsx:76
+#: src/components/CustomColorBrandCreator.tsx:661
+msgid "Tint"
+msgstr "흰색을 섞은 견본"
+
 #: src/components/auth/AuthFeedbackHandler.tsx:65
 msgid "To fix this:"
 msgstr "이 문제를 해결하려면:"
@@ -2642,7 +2773,7 @@ msgstr "{tabLabel} 기능을 사용하려면 참조 사진을 선택하세요"
 msgid "To use the {tabLabel} feature, select supported art medium and colors to paint with"
 msgstr "{tabLabel} 기능을 사용하려면 지원되는 미술 재료와 그림에 사용할 색상을 선택하세요"
 
-#: src/components/ImageTonalValues.tsx:151
+#: src/components/ImageTonalValues.tsx:162
 #: src/components/messages.ts:33
 msgid "Tonal values"
 msgstr "명암 단계"
@@ -2745,12 +2876,12 @@ msgstr "업스케일링 모델을 로드할 수 없습니다"
 msgid "Unable to restore the saved color set"
 msgstr "저장된 색상 세트를 복원할 수 없습니다"
 
-#: src/components/color/UnderlayerColorPicker.tsx:99
-#: src/components/color/UnderlayerColorPicker.tsx:112
+#: src/components/color/UnderlayerColorPicker.tsx:93
+#: src/components/color/UnderlayerColorPicker.tsx:106
 msgid "Underlayer"
 msgstr "언더레이어"
 
-#: src/components/ImageEditor.tsx:325
+#: src/components/ImageEditor.tsx:339
 msgid "Undo"
 msgstr "실행 취소"
 
@@ -2762,7 +2893,7 @@ msgstr "예상치 못한 오류"
 msgid "Unexpected error: {errorMessage}"
 msgstr "예상치 못한 오류: {errorMessage}"
 
-#: src/components/ImageColorPicker.tsx:399
+#: src/components/ImageColorPicker.tsx:448
 msgid "Unifying color"
 msgstr "통합 색상"
 
@@ -2784,7 +2915,7 @@ msgstr "이 기기의 동기화되지 않은 변경 사항"
 
 #: src/components/color/ColorMatchCard.tsx:114
 #: src/components/color/ColorSwatchDrawer.tsx:112
-#: src/components/color/PaletteColorMixtureCard.tsx:106
+#: src/components/color/PaletteColorMixtureCard.tsx:109
 #: src/components/palette/PaletteGrid.tsx:214
 msgid "Untitled mixture"
 msgstr "제목 없는 혼합"
@@ -2818,6 +2949,10 @@ msgstr "업스케일"
 msgid "Use <0>{fractionText} of full pressure</0>"
 msgstr "<0>최대 필압의 {fractionText}</0>로 사용"
 
+#: src/components/color/CompareMixtureDrawer.tsx:386
+msgid "Use a little less water"
+msgstr "물을 조금 덜 사용하세요"
+
 #: src/components/color/ConsistencyDescription.tsx:42
 msgid "Use at full strength"
 msgstr "희석하지 않고 사용"
@@ -2833,6 +2968,14 @@ msgstr "최대 필압으로 사용"
 #: src/components/file/FileSelect.tsx:188
 msgid "Use reference photo"
 msgstr "참조 사진 사용"
+
+#: src/components/CustomColorBrandCreator.tsx:188
+msgid "Use the full-strength color as your main swatch. Even one tint can help the app predict mixes more accurately. For better results, add tints made with different amounts of white paint."
+msgstr "희석하지 않은 색을 기본 견본으로 사용하세요. 흰색을 섞은 견본이 하나만 있어도 앱이 혼합 결과를 더 정확하게 예측할 수 있습니다. 더 나은 결과를 얻으려면 흰색 물감의 양을 달리한 견본을 추가하세요."
+
+#: src/components/CustomColorBrandCreator.tsx:182
+msgid "Use the full-strength color as your main swatch. Even one wash can help the app predict mixes more accurately. For better results, add washes made with different amounts of water on white paper."
+msgstr "희석하지 않은 색을 기본 견본으로 사용하세요. 물로 희석한 견본이 하나만 있어도 앱이 혼합 결과를 더 정확하게 예측할 수 있습니다. 더 나은 결과를 얻으려면 물의 양을 달리해 흰 종이에 칠한 견본을 추가하세요."
 
 #: src/components/Help.tsx:182
 msgid "Use WebGPU"
@@ -2871,6 +3014,11 @@ msgstr "색상 데이터 로드가 완료될 때까지 기다립니다."
 msgid "Warm — Algorithmic estimate; artistic perception may vary."
 msgstr "따뜻함 — 알고리즘 추정치이며, 예술적 인식은 다를 수 있습니다."
 
+#: src/components/color/UndertoneEditor.tsx:76
+#: src/components/CustomColorBrandCreator.tsx:659
+msgid "Wash"
+msgstr "물로 희석한 견본"
+
 #: src/components/messages.ts:74
 msgid "Water-based Markers"
 msgstr "수성 마커"
@@ -2878,10 +3026,6 @@ msgstr "수성 마커"
 #: src/components/ImageStyleTransfer.tsx:80
 msgid "Watercolor"
 msgstr "수채화"
-
-#: src/components/color/ConsistencyDescription.tsx:116
-msgid "Watercolor can be diluted with water to make it more transparent"
-msgstr "수채 물감은 물로 희석하면 더 투명해집니다"
 
 #: src/components/messages.ts:64
 msgid "Watercolor Paint"
@@ -2903,38 +3047,51 @@ msgstr "입력하신 이메일 주소로 ArtistAssistApp Patreon 멤버십을 �
 msgid "We couldn't verify your session. Please sign in again to continue using ArtistAssistApp."
 msgstr "세션을 확인할 수 없습니다. ArtistAssistApp을 계속 사용하시려면 다시 로그인해 주세요."
 
-#: src/components/ColorSetChooser.tsx:729
+#: src/components/color/MixingRatioHelp.tsx:83
+msgid "What mixing ratios mean"
+msgstr "혼합 비율의 의미"
+
+#: src/components/ColorSetChooser.tsx:731
 msgid "When selecting more than {maxColorsFor2} colors in total, mixtures of two colors are not used."
 msgstr "총 {maxColorsFor2}개 이상의 색상을 선택하는 경우 두 색상의 혼합은 사용되지 않습니다."
 
-#: src/components/ColorSetChooser.tsx:737
+#: src/components/ColorSetChooser.tsx:739
 msgid "When selecting more than {maxColorsFor3} colors in total, mixtures of three colors are not used."
 msgstr "총 {maxColorsFor3}개 이상의 색상을 선택하는 경우 세 가지 색상의 혼합은 사용되지 않습니다."
 
-#: src/components/image-editor/AdjustColorsEditorControls.tsx:234
-#: src/components/image-editor/ExpandEditorControls.tsx:237
-#: src/components/image-editor/RemoveBackgroundEditorControls.tsx:106
+#: src/components/color/WhitePointPicker.tsx:52
+#: src/components/image-editor/ExpandEditorControls.tsx:242
+#: src/components/image-editor/RemoveBackgroundEditorControls.tsx:109
 msgid "White"
 msgstr "흰색"
 
-#: src/components/image-editor/AdjustColorsEditorControls.tsx:175
-#: src/components/ImageTonalValues.tsx:187
+#: src/components/image-editor/AdjustColorsEditorControls.tsx:205
+#: src/components/ImageTonalValues.tsx:198
 msgid "White balance"
 msgstr "화이트 밸런스"
 
-#: src/components/messages.ts:80
+#: src/components/CustomColorBrandCreator.tsx:613
+msgid "White balance applies to new samples from this photo"
+msgstr "화이트 밸런스는 이 사진에서 새로 추출하는 표본에 적용됩니다"
+
+#: src/components/color/UnderlayerColorPicker.tsx:70
 msgid "White paper or canvas"
 msgstr "흰 종이 또는 캔버스"
 
-#: src/components/color/CompareMixtureDrawer.tsx:224
-#: src/components/image-editor/AdjustColorsEditorControls.tsx:226
-#: src/components/image-editor/AdjustColorsEditorControls.tsx:232
+#: src/components/color/CompareMixtureDrawer.tsx:296
+#: src/components/color/WhitePointPicker.tsx:45
+#: src/components/CustomColorBrandCreator.tsx:611
+#: src/components/image-editor/AdjustColorsEditorControls.tsx:253
 msgid "White point"
 msgstr "화이트 포인트"
 
 #: src/components/print/PrintImageDrawer.tsx:232
 msgid "Width"
 msgstr "너비"
+
+#: src/components/color/MixingRatioHelp.tsx:115
+msgid "Yellow"
+msgstr "노랑"
 
 #: src/components/ImageChooser.tsx:92
 msgid "You already have many photos saved. Delete the oldest one to free up space? The new photo will still be added."
@@ -2956,11 +3113,11 @@ msgstr "이 브라우저 탭에서 계속 작업할 수도 있고, 설치된 Art
 msgid "You're logged in"
 msgstr "로그인 상태입니다"
 
-#: src/components/ColorSetChooser.tsx:646
+#: src/components/ColorSetChooser.tsx:647
 msgid "You've selected color brands that are available to paid Patreon members only"
 msgstr "유료 Patreon 회원만 사용할 수 있는 색상 브랜드를 선택했습니다"
 
-#: src/components/ColorSetChooser.tsx:720
+#: src/components/ColorSetChooser.tsx:722
 msgid "You've selected color brands that are available to paid Patreon members only. Join ArtistAssistApp on Patreon as a paid member or log in with Patreon if you've already joined."
 msgstr "유료 Patreon 회원만 사용할 수 있는 색상 브랜드를 선택했습니다. Patreon에서 ArtistAssistApp에 유료 회원으로 가입하거나, 이미 가입했다면 Patreon으로 로그인하세요."
 
@@ -3001,7 +3158,7 @@ msgid "Your image"
 msgstr "내 이미지"
 
 #: src/components/ImageChooser.tsx:128
-#: src/components/ImageEditor.tsx:312
+#: src/components/ImageEditor.tsx:326
 #: src/components/ImagesCompare.tsx:128
 #: src/components/ImageStyleTransfer.tsx:320
 msgid "Your images are processed on your device and leave it only for cloud storage you connect"
@@ -3011,13 +3168,17 @@ msgstr "이미지는 기기에서 처리되며 연결한 클라우드 저장소�
 msgid "Your login credentials could not be verified. Sign in again."
 msgstr "로그인 자격 증명을 확인할 수 없습니다. 다시 로그인하세요."
 
-#: src/components/color/CompareMixtureDrawer.tsx:207
+#: src/components/color/CompareMixtureDrawer.tsx:279
 msgid "Your mix"
 msgstr "혼합한 색상"
 
-#: src/components/color/CompareMixtureDrawer.tsx:249
-msgid "Your mix is close to the target"
-msgstr "혼합한 색상이 대상 색상에 가깝습니다"
+#: src/components/color/CompareMixtureDrawer.tsx:351
+msgid "Your mix is a good match. You can use it as is."
+msgstr "혼합한 색상이 잘 일치합니다. 그대로 사용하셔도 됩니다."
+
+#: src/components/color/CompareMixtureDrawer.tsx:395
+msgid "Your mix is close"
+msgstr "혼합한 색상이 목표 색상에 가깝습니다"
 
 #: src/components/Help.tsx:257
 msgid "Your Patreon membership and the data on this device are not deleted. <0>Cancel your Patreon membership</0> on Patreon itself."

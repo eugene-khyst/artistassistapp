@@ -16,15 +16,21 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-import {kelvinToRgb, range, rgbToHex} from '@eugene-khyst/artistassistapp-color-mixer';
-import {Trans, useLingui} from '@lingui/react/macro';
-import {Form, Radio, type RadioChangeEvent, Slider, Space, Typography} from 'antd';
-import type {AggregationColor} from 'antd/es/color-picker/color';
+import {
+  hexToRgb,
+  kelvinToRgb,
+  range,
+  rgbToHex,
+  WHITE_HEX,
+} from '@eugene-khyst/artistassistapp-color-mixer';
+import {Trans} from '@lingui/react/macro';
+import {Form, Radio, type RadioChangeEvent, Slider, Space} from 'antd';
 import type {SliderMarks} from 'antd/es/slider';
 import {type CheckboxOptionType} from 'antd/lib';
 import {useCallback, useEffect} from 'react';
 
-import {ColorPicker} from '@/components/color/ColorPicker';
+import {WhitePointPicker} from '@/components/color/WhitePointPicker';
+import {pickerRow} from '@/components/utils';
 import {
   ImageColorPickerEventType,
   type ImageColorPickerMode,
@@ -109,11 +115,13 @@ const MODE_OPTIONS: CheckboxOptionType<number>[] = [
 
 interface Props {
   colorPickerMode: ImageColorPickerMode | null;
+  isColorPickerEnabled: boolean;
   onColorPickerEnabledChange: (enabled: boolean) => void;
 }
 
 export function AdjustColorsEditorControls({
   colorPickerMode,
+  isColorPickerEnabled,
   onColorPickerEnabledChange,
 }: Readonly<Props>) {
   const adjustColorsControls = useAppStore(state => state.adjustColorsControls);
@@ -128,12 +136,11 @@ export function AdjustColorsEditorControls({
     [previewAdjustColors, setAdjustColorsControls]
   );
 
-  const {t} = useLingui();
-
   const {
     whiteBalanceMethod,
     percentile,
-    whitePoint,
+    whitePoint: selectedWhitePoint,
+    whitePointPosition,
     saturation,
     inputLevels,
     gammaPercent,
@@ -142,27 +149,50 @@ export function AdjustColorsEditorControls({
     targetTemperature,
   } = adjustColorsControls;
 
+  const whitePoint = selectedWhitePoint ?? WHITE_HEX;
   const gamma = percentToGamma(gammaPercent);
 
   useEffect(() => {
-    if (!colorPickerMode) {
+    if (whiteBalanceMethod !== AdjustColorsWhiteBalanceMethod.WhitePoint) {
       return;
     }
-    const listener = ({rgb}: PipettePointSetEvent) => {
-      applyAdjustColorsControls({whitePoint: rgbToHex(...rgb)});
-    };
-    colorPickerMode.events.subscribe(ImageColorPickerEventType.PipettePointSet, listener);
-    return () => {
-      colorPickerMode.events.unsubscribe(ImageColorPickerEventType.PipettePointSet, listener);
-    };
-  }, [colorPickerMode, applyAdjustColorsControls]);
-
-  useEffect(() => {
-    onColorPickerEnabledChange(whiteBalanceMethod === AdjustColorsWhiteBalanceMethod.WhitePoint);
     return () => {
       onColorPickerEnabledChange(false);
     };
   }, [whiteBalanceMethod, onColorPickerEnabledChange]);
+
+  useEffect(() => {
+    if (!colorPickerMode || !isColorPickerEnabled) {
+      return;
+    }
+    colorPickerMode.setSamples(
+      whitePointPosition
+        ? [{key: 'white', imageCenteredPoint: whitePointPosition, rgb: hexToRgb(whitePoint)}]
+        : []
+    );
+    const listener = ({rgb, imageCenteredPoint, sample}: PipettePointSetEvent) => {
+      if (!sample) {
+        return;
+      }
+      onColorPickerEnabledChange(false);
+      applyAdjustColorsControls({
+        whitePoint: rgbToHex(...rgb),
+        whitePointPosition: imageCenteredPoint,
+      });
+    };
+    colorPickerMode.events.subscribe(ImageColorPickerEventType.PipettePointSet, listener);
+    return () => {
+      colorPickerMode.events.unsubscribe(ImageColorPickerEventType.PipettePointSet, listener);
+      colorPickerMode.setSamples([]);
+    };
+  }, [
+    colorPickerMode,
+    isColorPickerEnabled,
+    whitePoint,
+    whitePointPosition,
+    onColorPickerEnabledChange,
+    applyAdjustColorsControls,
+  ]);
 
   const previewOnRelease = () => {
     void previewAdjustColors();
@@ -175,9 +205,9 @@ export function AdjustColorsEditorControls({
         label={<Trans>White balance</Trans>}
         tooltip={
           <Trans>
-            Percentile: White balance from brightest areas, good for most photos. Reference: Manual
-            white balance using selected white area. Auto: Sets the black and white points of each
-            color channel, good for faded photos.
+            Percentile uses the brightest areas in each color channel and works well for most
+            photos. Reference uses a detected white area that you can change. Auto sets the black
+            and white points of each channel and works well for faded photos.
           </Trans>
         }
         className="u-mb-0"
@@ -218,28 +248,21 @@ export function AdjustColorsEditorControls({
       )}
 
       {whiteBalanceMethod === AdjustColorsWhiteBalanceMethod.WhitePoint && (
-        <>
-          <Typography.Text>
-            <Trans>Click 🖱️ or tap 👆 anywhere in the image to choose a white point.</Trans>
-          </Typography.Text>
-          <Form.Item
-            label={<Trans>White point</Trans>}
-            labelCol={{className: 'u-pb-0'}}
-            tooltip={<Trans>Average color of the white point area</Trans>}
-            className="u-mb-0"
-          >
-            <ColorPicker
-              title={t`White point`}
-              value={whitePoint}
-              presets={[{label: <Trans>White</Trans>, colors: ['#fff']}]}
-              onChangeComplete={(color: AggregationColor) => {
-                applyAdjustColorsControls({whitePoint: color.toHexString()});
-              }}
-              showText
-              disabledAlpha
-            />
-          </Form.Item>
-        </>
+        <Form.Item
+          {...pickerRow}
+          label={<Trans>White point</Trans>}
+          tooltip={<Trans>Average color of the white point area</Trans>}
+        >
+          <WhitePointPicker
+            value={whitePoint}
+            picking={isColorPickerEnabled}
+            onPickingChange={onColorPickerEnabledChange}
+            onChange={hex => {
+              onColorPickerEnabledChange(false);
+              applyAdjustColorsControls({whitePoint: hex, whitePointPosition: null});
+            }}
+          />
+        </Form.Item>
       )}
 
       <Form.Item

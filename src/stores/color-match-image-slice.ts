@@ -25,12 +25,17 @@ import {
   registerOriginalImageDependency,
 } from '@/stores/original-image-slice';
 
+interface ColorMatchOptions {
+  color: RgbTuple;
+  threshold: number;
+}
+
 export interface ColorMatchImageSlice {
   colorMatchImage: ImageBitmap | null;
 
   isColorMatchImageLoading: boolean;
 
-  setColorMatchImage: (color: RgbTuple | null) => void;
+  setColorMatchImage: (match: ColorMatchOptions | null) => void;
 }
 
 type ColorMatchImageSliceDependencies = Pick<OriginalImageSlice, 'originalImage'>;
@@ -56,13 +61,13 @@ export const createColorMatchImageSlice: StateCreator<
 
     isColorMatchImageLoading: false,
 
-    setColorMatchImage: (color: RgbTuple | null): void => {
+    setColorMatchImage: (match: ColorMatchOptions | null): void => {
       const {originalImage, colorMatchImage: prev} = get();
       set({
         isColorMatchImageLoading: true,
       });
       const colorMatchImage: ImageBitmap | null =
-        originalImage && color ? matchColor(originalImage, color) : null;
+        originalImage && match ? matchColor(originalImage, match.color, match.threshold) : null;
       set({
         colorMatchImage,
         isColorMatchImageLoading: false,

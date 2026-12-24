@@ -16,14 +16,11 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-import {
-  hexToRgb,
-  isRgbDark,
-  type RgbTuple,
-  toHexString,
-} from '@eugene-khyst/artistassistapp-color-mixer';
+import {toHexString} from '@eugene-khyst/artistassistapp-color-mixer';
 import {theme} from 'antd';
-import {memo} from 'react';
+import {memo, useId} from 'react';
+
+import {getChipStops, getChipTextColor} from '@/services/color/color-chip';
 
 import styles from './ColorSquare.module.css';
 
@@ -33,12 +30,19 @@ interface Props {
   hex: string | null;
   size?: Size;
   text?: string | number;
+  undertones?: readonly string[];
 }
 
-export const ColorSquare = memo(function ColorSquare({hex, size = 'small', text}: Readonly<Props>) {
+export const ColorSquare = memo(function ColorSquare({
+  hex,
+  size = 'small',
+  text,
+  undertones,
+}: Readonly<Props>) {
   const {
     token: {fontSize, fontSizeLG, lineHeight},
   } = theme.useToken();
+  const gradientId = useId();
 
   const isLarge: boolean = size === 'large';
   const sideLength: number = isLarge ? 2 * fontSize * lineHeight : fontSizeLG;
@@ -69,25 +73,39 @@ export const ColorSquare = memo(function ColorSquare({hex, size = 'small', text}
     );
   }
 
-  const rgb: RgbTuple = hexToRgb(hex);
-  const hexString: string = toHexString(hex);
+  const stops = undertones?.length ? getChipStops([hex, ...undertones]) : null;
+  const textColor = text ? getChipTextColor(hex, undertones) : null;
   return (
     <svg width={sideLength} height={sideLength} className={styles['icon']}>
+      {stops && (
+        <defs>
+          <linearGradient id={gradientId}>
+            {stops.map(({offset, hex: stopHex}) => (
+              <stop key={offset} offset={offset} stopColor={stopHex} />
+            ))}
+          </linearGradient>
+        </defs>
+      )}
       <rect
         width="100%"
         height="100%"
         rx={borderRadius}
-        fill={hexString}
+        fill={stops ? `url(#${gradientId})` : toHexString(hex)}
         strokeWidth={1}
         stroke="#d9d9d9"
       />
-      {!!text && (
+      {textColor && (
         <text
           x="50%"
           y="50%"
           dominantBaseline="middle"
           textAnchor="middle"
-          fill={isRgbDark(...rgb) ? '#fff' : '#000'}
+          fill={textColor}
+          paintOrder="stroke"
+          stroke={textColor === '#fff' ? '#000' : '#fff'}
+          strokeWidth={1.5}
+          strokeOpacity={0.7}
+          strokeLinejoin="round"
           fontSize={16}
           fontWeight="bold"
         >

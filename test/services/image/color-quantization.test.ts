@@ -18,12 +18,12 @@
 
 import {
   type Color,
+  Colorant,
   ColorType,
   createColorMixer,
   findBestAvailableLayerRgb,
   makeColorMixtures,
   PAPER_WHITE,
-  Reflectance,
   type RgbTuple,
   WHITE,
 } from '@eugene-khyst/artistassistapp-color-mixer';
@@ -42,7 +42,7 @@ const BLUE: RgbTuple = [32, 64, 160];
 const YELLOW: RgbTuple = [240, 200, 40];
 
 function makeColor(id: number, name: string, rgb: RgbTuple): Color {
-  return {brand: 1, id, name, rgb, rho: Array.from(Reflectance.fromRgb(...rgb).toArray())};
+  return {brand: 1, id, name, rgb, rho: Array.from(Colorant.fromRgb(...rgb).toRho())};
 }
 
 const blue: Color = makeColor(1, 'Blue', BLUE);

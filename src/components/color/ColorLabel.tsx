@@ -25,7 +25,7 @@ import {
 import {Flex, Typography} from 'antd';
 import type {CSSProperties} from 'react';
 
-import {ColorSquare} from '@/components/color/ColorSquare';
+import {ColorSquare} from '@/components/color/chip/ColorSquare';
 import {OpacityIcon} from '@/components/color/OpacityIcon';
 import {WarmthIcon} from '@/components/color/WarmthIcon';
 import {
@@ -55,7 +55,7 @@ export function ColorLabel({
   showWarmth = true,
   alignItems,
 }: Readonly<Props>) {
-  const {opacity, warmth} = color;
+  const {undertones, opacity, warmth} = color;
   const hex: string = 'hex' in color ? color.hex : rgbToHex(...color.rgb);
   label ??= formatColorLabel(color, brand);
   const brandName = brand.shortName || brand.fullName;
@@ -63,7 +63,7 @@ export function ColorLabel({
     <Flex vertical gap={0} align={alignItems}>
       {showBrandName && <Typography.Text type="secondary">{brandName}</Typography.Text>}
       <Flex gap="small" align="center" className="u-min-w-0">
-        {showHex && <ColorSquare hex={hex} />}
+        {showHex && <ColorSquare hex={hex} undertones={undertones} />}
         <Typography.Text ellipsis className="u-min-w-0">
           {label}
         </Typography.Text>

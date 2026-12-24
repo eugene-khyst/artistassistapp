@@ -16,13 +16,12 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-import {type RgbTuple} from '@eugene-khyst/artistassistapp-color-mixer';
+import {type RgbTuple, whiteDistance} from '@eugene-khyst/artistassistapp-color-mixer';
 import {getAverageColorInBox} from '@eugene-khyst/artistassistapp-image-processing/color/average-color';
 import {
   findMixturePhotoRegions,
   isUsableWhiteReference,
-  whiteDistance,
-} from '@eugene-khyst/artistassistapp-image-processing/color/swatch-color';
+} from '@eugene-khyst/artistassistapp-image-processing/color/swatch-regions';
 import type {Rectangle} from '@eugene-khyst/artistassistapp-image-processing/math/geometry';
 import {
   DrawImage,
@@ -62,20 +61,20 @@ export function sampleMixturePhoto(
   }
   const first = getRegionImageData(image, a);
   const second = getRegionImageData(image, b);
-  const firstRgb = getAverageColorInBox(first)!;
-  const secondRgb = getAverageColorInBox(second)!;
-  const firstIsWhite = whiteDistance(firstRgb) <= whiteDistance(secondRgb);
+  const firstRgb = getAverageColorInBox(first);
+  const secondRgb = getAverageColorInBox(second);
+  if (!firstRgb || !secondRgb) {
+    return {reference: null, mixture: null, problem: MixturePhotoProblem.MissingRegions};
+  }
+  const firstIsWhite = whiteDistance(...firstRgb) <= whiteDistance(...secondRgb);
   const reference = firstIsWhite ? firstRgb : secondRgb;
-  if (!isUsableWhiteReference(firstIsWhite ? first : second)) {
+  if (!isUsableWhiteReference(reference)) {
     return {reference, mixture: null, problem: MixturePhotoProblem.InvalidReference};
   }
-  if (
-    Math.max(a.topLeft.x, b.topLeft.x) < Math.min(a.bottomRight.x, b.bottomRight.x) &&
-    Math.max(a.topLeft.y, b.topLeft.y) < Math.min(a.bottomRight.y, b.bottomRight.y)
-  ) {
+  if (a.intersect(b)) {
     return {reference, mixture: null, problem: MixturePhotoProblem.OverlappingRegions};
   }
-  const mixture = getAverageColorInBox(firstIsWhite ? second : first, {whiteReference: reference})!;
+  const mixture = getAverageColorInBox(firstIsWhite ? second : first, {whiteReference: reference});
   return {reference, mixture, problem: null};
 }
 

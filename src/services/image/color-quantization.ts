@@ -19,13 +19,10 @@
 import {
   type ColorMixer,
   type ColorSet,
-  computeIfAbsentInMap,
   createColorMixer,
   createTwoLayerColorMixers,
   findBestAvailableLayerRgb,
   isMixable,
-  packRgb,
-  type RgbTuple,
 } from '@eugene-khyst/artistassistapp-color-mixer';
 import {
   quantizeColors,
@@ -82,15 +79,10 @@ export class ColorQuantization {
     const colorMixers: ColorMixer[] = isMixable(colorSet.type)
       ? [createColorMixer(colorSet)]
       : createTwoLayerColorMixers(colorSet);
-    const matchedColors = new Map<number, RgbTuple>();
     quantizeColors(
       imageData,
       MAX_LIMITED_PALETTE_COLORS,
-      rgbTransformInOklab((color: RgbTuple): RgbTuple =>
-        computeIfAbsentInMap(matchedColors, packRgb(...color), () =>
-          findBestAvailableLayerRgb(colorMixers, color)
-        )
-      )
+      rgbTransformInOklab(color => findBestAvailableLayerRgb(colorMixers, color))
     );
     const quantizedImage: ImageBitmap = await createImageBitmap(imageData);
     return transfer({quantizedImage}, [quantizedImage]);

@@ -16,6 +16,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+import {Vector} from '@eugene-khyst/artistassistapp-image-processing/math/geometry';
 import {afterEach, beforeEach, describe, expect, it, type Mock, vi} from 'vitest';
 import {createStore} from 'zustand/vanilla';
 
@@ -78,7 +79,8 @@ function defaultTestAdjustColorsControls(): AdjustColorsControls {
   return {
     whiteBalanceMethod: AdjustColorsWhiteBalanceMethod.Percentile,
     percentile: 98,
-    whitePoint: '#FFF',
+    whitePoint: null,
+    whitePointPosition: null,
     saturation: 100,
     inputLevels: [0, 255],
     gammaPercent: 50,
@@ -409,6 +411,31 @@ describe('EditImageSlice', () => {
     await store.getState().setActiveImageEditorKey(ImageEditorKey.AdjustColors);
 
     expect(store.getState().adjustColorsControls).toEqual(controls);
+  });
+
+  it('restores the sampled white point and its position together on undo and redo', async () => {
+    const store = createIntegratedEditImageStore();
+    await loadImage(store);
+    await store.getState().setActiveImageEditorKey(ImageEditorKey.AdjustColors);
+    const sample = {
+      whiteBalanceMethod: AdjustColorsWhiteBalanceMethod.WhitePoint,
+      whitePoint: '#e8d9cd',
+      whitePointPosition: new Vector(17, -9),
+    };
+    const manual = {whitePoint: '#ffffff', whitePointPosition: null};
+    for (const controls of [sample, manual]) {
+      store.getState().setAdjustColorsControls(controls);
+      commandService.apply.mockResolvedValueOnce(createImage());
+      await store.getState().previewAdjustColors();
+    }
+
+    commandService.apply.mockResolvedValueOnce(createImage());
+    await store.getState().undoEditImage();
+    expect(store.getState().adjustColorsControls).toMatchObject(sample);
+
+    commandService.apply.mockResolvedValueOnce(createImage());
+    await store.getState().redoEditImage();
+    expect(store.getState().adjustColorsControls).toMatchObject(manual);
   });
 
   it('keeps the crop aspect ratio when switching modes', async () => {
@@ -774,6 +801,7 @@ describe('EditImageSlice', () => {
     const appliedControls: AdjustColorsControls = {
       ...defaultTestAdjustColorsControls(),
       whiteBalanceMethod: AdjustColorsWhiteBalanceMethod.WhitePoint,
+      whitePoint: '#ffffff',
       saturation: 110,
       inputLevels: [10, 240],
     };

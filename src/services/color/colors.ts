@@ -125,6 +125,25 @@ export function formatColorLabel(
   }
 }
 
+function toColor(
+  brand: number,
+  {id, name, hex, rho, k, s, undertones, opacity, warmth, isWhite}: ColorDefinition
+): Color {
+  return {
+    brand,
+    id,
+    name,
+    rgb: hexToRgb(hex),
+    rho,
+    k,
+    s,
+    undertones,
+    opacity: normalizeColorOpacity(opacity),
+    warmth: normalizeColorWarmth(warmth),
+    isWhite,
+  };
+}
+
 export function toColorSet(
   {id, name, type, brands: selectedBrands, colors: selectedColors}: ColorSetDefinition,
   brands?: Map<number, ColorBrandDefinition>,
@@ -154,16 +173,7 @@ export function toColorSet(
       return colorIds
         .map((colorId: number): ColorDefinition | undefined => colors.get(brandAlias)?.get(colorId))
         .filter((color): color is ColorDefinition => !!color)
-        .map(({id, name, hex, rho, opacity, warmth, isWhite}: ColorDefinition): Color => ({
-          brand: brandId,
-          id,
-          name,
-          rgb: hexToRgb(hex),
-          rho,
-          opacity: normalizeColorOpacity(opacity),
-          warmth: normalizeColorWarmth(warmth),
-          isWhite,
-        }));
+        .map(color => toColor(brandId, color));
     }),
   };
 }

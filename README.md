@@ -64,15 +64,15 @@ Try it now at [ArtistAssistApp.com](https://artistassistapp.com)
 
 ## <a id="3"></a>Implementation details
 
-ArtistAssistApp does not depend on any third-party math or color library. Conversions between sRGB, linear RGB, CIE XYZ, CIE Lab and Oklab/Oklch, the reflectance-to-sRGB matrix and the luminance weights are all generated from the CIE 1931 2° observer, the D65 illuminant and the sRGB primaries, so the GPU and the TypeScript paths cannot disagree. Color mixing is subtractive and spectral: sRGB is reconstructed into a reflectance curve, mixed with an empirical model based on the Kubelka-Munk theory, and candidate mixtures are ranked by perceptual similarity and shown as a match percentage. Warm and cool follow the painter's rule - a pigment is warm or cool by the way it leans off its own primary in Oklch, so a blue leaning red is warm while a red leaning blue is cool. The colors of the visible spectrum and of black-body radiators come from the same CIE data, as generated tables rather than curve fits.
+ArtistAssistApp implements its own color-space conversions and colorimetry from CIE 1931 / D65 standards, without third-party math or color libraries.
 
-Reflectance reconstruction uses an independent implementation of the LHTSS formulation described by Scott Allen Burns in [Generating Reflectance Curves from sRGB Triplets](https://arxiv.org/abs/1710.05732), solved as a bordered tridiagonal system with the Thomas algorithm and a 3×3 Schur complement. No code or constants from Burns's implementation are used.
+ArtistAssistApp uses a perceptually calibrated spectral paint-mixing model based on Kubelka-Munk theory, with an independent reflectance reconstruction adapted from [Scott Allen Burns's formulation](https://arxiv.org/abs/1710.05732) (no code or constants reused). Recipe parts aim for even visual steps, so a 1:1 mix should look roughly halfway between the two colors. The app ranks mixtures by perceptual color difference and shows the match as a percentage.
 
 For mediums that support physical mixing, such as watercolor, oil paint, acrylic or gouache, ArtistAssistApp suggests a matching color mixture for any target color. For pastels and pencils it suggests the closest matching color from your set. Watercolor, acrylic, oil paint, colored pencils and watercolor pencils also support optical mixing.
 
-Image processing is a multi-pass WebGL pipeline: Lanczos and bilinear resampling, Gaussian blur, unsharp masking and high-pass sharpening, Kuwahara and radial-mask simplification, Sobel edge detection with dilation and a perceived-lightness threshold, tonal color maps, perceptual color matching, white balance, levels, saturation, temperature, and homography for perspective correction. Otsu thresholding, color quantization, distance-transform sampling-point detection for automatic palettes and Elo ranking from pairwise comparisons run on the CPU.
+Image processing runs locally in the browser using a WebGL and CPU pipeline.
 
-Neural models for background removal, line drawing, corner detection, style transfer, inpainting, colorization, denoising, deblurring and super-resolution run locally with ONNX Runtime Web on WebGPU or WebAssembly, downloaded on demand and cached; images leave the device only for cloud storage the user connects. Each model is a separate work under its own license; see [THIRD-PARTY-NOTICES.txt](public/THIRD-PARTY-NOTICES.txt).
+Neural models for background removal, line drawing, corner detection, style transfer, inpainting, colorization, denoising, deblurring and super-resolution run locally with ONNX Runtime Web on WebGPU or WebAssembly, downloaded on demand and cached. Each model is a separate work under its own license; see [THIRD-PARTY-NOTICES.txt](public/THIRD-PARTY-NOTICES.txt).
 
 ArtistAssistApp uses Web Workers for parallel processing and Service Workers for offline access.
 

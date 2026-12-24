@@ -16,6 +16,8 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+import {rgbToHex, WHITE_HEX} from '@eugene-khyst/artistassistapp-color-mixer';
+import {Rectangle} from '@eugene-khyst/artistassistapp-image-processing/math/geometry';
 import {
   IMAGE_SIZE,
   ResizeImage,
@@ -75,14 +77,18 @@ export const createAdjustColorsSlice: StateCreator<
     controls: AdjustColorsControls
   ): EditImageCommand | EditImageCommandSupplier => {
     const {whiteBalanceMethod} = controls;
+    const findWhitePoint =
+      whiteBalanceMethod === AdjustColorsWhiteBalanceMethod.WhitePoint &&
+      controls.whitePoint === null;
     if (
+      !findWhitePoint &&
       whiteBalanceMethod !== AdjustColorsWhiteBalanceMethod.Percentile &&
       whiteBalanceMethod !== AdjustColorsWhiteBalanceMethod.Auto
     ) {
       return {type: EditImageCommandType.AdjustColors, controls};
     }
     return async ({image, signal}) => {
-      if (percentileImage !== image) {
+      if (findWhitePoint || percentileImage !== image) {
         const resizedImage = await resizeImageBitmap(
           image,
           ResizeImage.resizeToPixelCount(IMAGE_SIZE['2K'])
@@ -93,9 +99,23 @@ export const createAdjustColorsSlice: StateCreator<
         }
         percentileImage = null;
         calculatedPercentiles.clear();
-        await getRgbChannelsPercentileCalculator().setImage(transfer(resizedImage, [resizedImage]));
+        const point = await getRgbChannelsPercentileCalculator().setImage(
+          transfer(resizedImage, [resizedImage]),
+          {findWhitePoint}
+        );
         signal.throwIfAborted();
         percentileImage = image;
+        if (findWhitePoint) {
+          const detected = {
+            ...controls,
+            whitePoint: point ? rgbToHex(...point.rgb) : WHITE_HEX,
+            whitePointPosition: point
+              ? Rectangle.UNIT.mapPointTo(point, Rectangle.centered(image))
+              : null,
+          };
+          if (get().adjustColorsControls === controls) set({adjustColorsControls: detected});
+          return {type: EditImageCommandType.AdjustColors, controls: detected};
+        }
       }
       if (whiteBalanceMethod === AdjustColorsWhiteBalanceMethod.Auto) {
         const levels = await getRgbChannelsPercentileCalculator().calculateAutoWhiteBalanceLevels();
@@ -135,8 +155,7 @@ export const createAdjustColorsSlice: StateCreator<
     if (initialWhiteBalanceMethod === null || hasAdjustColorsEdit()) {
       return;
     }
-    initialWhiteBalanceMethod = null;
-    await get().editImageOperation.preview(adjustColorsPreview(get().adjustColorsControls));
+    await get().previewAdjustColors();
   };
 
   imageEditorControls.register(ImageEditorKey.AdjustColors, {

@@ -25,6 +25,7 @@ import type {StateCreator} from 'zustand';
 
 import {fromCustomColorBrandSource, parseCustomColorBrandJson} from '@/services/cloud/cloud-state';
 import {type CustomColorBrandJson, FileExtension} from '@/services/cloud/types';
+import {toColorBrandDefinition} from '@/services/color/color-queries';
 import {normalizeColorOpacity} from '@/services/color/colors';
 import {
   deleteCustomColorBrand,
@@ -51,7 +52,7 @@ export interface CustomColorBrandSlice {
 
 type CustomColorBrandSliceDependencies = Pick<AppSlice, 'saveStoreChangeTokens'> &
   Pick<CloudSlice, 'pushCloudState'> &
-  Pick<ColorSetSlice, 'loadColorSets'>;
+  Pick<ColorSetSlice, 'loadColorSets' | 'activateLatestColorSet' | 'getLatestColorSet'>;
 
 export const createCustomColorBrandSlice: StateCreator<
   CustomColorBrandSlice & CustomColorBrandSliceDependencies,
@@ -91,6 +92,10 @@ export const createCustomColorBrandSlice: StateCreator<
         ...get().customColorBrands.filter(({id}: CustomColorBrandDefinition) => id !== brand.id),
       ],
     });
+    const {id} = toColorBrandDefinition(brand);
+    if (get().getLatestColorSet()?.brands?.includes(id)) {
+      void get().activateLatestColorSet({keepPickerSettings: true});
+    }
     return brand;
   },
 

@@ -21,6 +21,7 @@ import type {
   AdjustmentParameters,
   WhiteBalanceLevels,
 } from '@eugene-khyst/artistassistapp-image-processing/adjust-colors';
+import type {Vector} from '@eugene-khyst/artistassistapp-image-processing/math/geometry';
 
 export enum AdjustColorsWhiteBalanceMethod {
   None = 0,
@@ -32,7 +33,8 @@ export enum AdjustColorsWhiteBalanceMethod {
 export interface AdjustColorsControls {
   whiteBalanceMethod: AdjustColorsWhiteBalanceMethod;
   percentile: number;
-  whitePoint: string;
+  whitePoint: string | null;
+  whitePointPosition: Vector | null;
   saturation: number;
   inputLevels: number[];
   gammaPercent: number;
@@ -44,7 +46,8 @@ export interface AdjustColorsControls {
 const DEFAULT_ADJUST_COLORS_CONTROLS: Readonly<AdjustColorsControls> = {
   whiteBalanceMethod: AdjustColorsWhiteBalanceMethod.Percentile,
   percentile: 98,
-  whitePoint: WHITE_HEX,
+  whitePoint: null,
+  whitePointPosition: null,
   saturation: 100,
   inputLevels: [0, 255],
   gammaPercent: 50,
@@ -102,7 +105,9 @@ export function whiteBalanceLevels(
     case AdjustColorsWhiteBalanceMethod.Auto:
       return {minValues, maxValues};
     case AdjustColorsWhiteBalanceMethod.WhitePoint:
-      return {maxValues: hexToRgb(whitePoint).map(value => linearizeRgbChannel(value))};
+      return {
+        maxValues: hexToRgb(whitePoint ?? WHITE_HEX).map(value => linearizeRgbChannel(value)),
+      };
     case AdjustColorsWhiteBalanceMethod.None:
       return {};
   }

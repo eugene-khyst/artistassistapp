@@ -13,7 +13,7 @@ msgstr ""
 "Language-Team: \n"
 "Plural-Forms: \n"
 
-#: src/components/ColorSetChooser.tsx:691
+#: src/components/ColorSetChooser.tsx:692
 msgid "{brandName} colors"
 msgstr "Cores {brandName}"
 
@@ -24,8 +24,8 @@ msgstr "{closeCounter, plural, one {Fecha em # segundo} other {Fecha em # segund
 #: src/components/color-set/ColorBrandSelect.tsx:72
 #: src/components/color-set/ColorSetName.tsx:33
 #: src/components/color-set/StandardColorSetCascader.tsx:62
-#: src/components/ImageColorPicker.tsx:441
-#: src/components/ImageColorPicker.tsx:472
+#: src/components/ImageColorPicker.tsx:490
+#: src/components/ImageColorPicker.tsx:521
 #: src/components/Palette.tsx:75
 msgid "{colorCount, plural, one {# color} other {# colors}}"
 msgstr "{colorCount, plural, one {# cor} other {# cores}}"
@@ -68,7 +68,7 @@ msgid "<0/> Windows and <1/> Linux"
 msgstr "<0/> Windows e <1/> Linux"
 
 #: src/components/color/ColorMatchCard.tsx:97
-#: src/components/color/CompareMixtureDrawer.tsx:211
+#: src/components/color/CompareMixtureDrawer.tsx:283
 msgid "<0>{matchScoreText}%</0> match"
 msgstr "<0>{matchScoreText}%</0> de correspondência"
 
@@ -120,7 +120,11 @@ msgstr "🧑‍🎨 Estilos artísticos a partir das suas próprias imagens e pi
 msgid "2-color gradient"
 msgstr "Gradiente de 2 cores"
 
-#: src/components/ImageColorPicker.tsx:402
+#: src/components/color/MixingRatioHelp.tsx:60
+msgid "A 1:1 mix looks about halfway between the two colors. A 2:1 mix leans toward the first color."
+msgstr "Uma mistura 1:1 fica visualmente a meio caminho entre as duas cores. Uma mistura 2:1 fica mais próxima da primeira cor."
+
+#: src/components/ImageColorPicker.tsx:451
 msgid "A color mixed into every suggested mixture to help the palette feel more harmonious. Also known as a mother color."
 msgstr "Uma cor misturada em cada mistura sugerida para deixar a paleta mais harmoniosa. Também conhecida como cor-mãe."
 
@@ -132,7 +136,7 @@ msgstr "Uma nova versão do app está disponível e será instalada automaticame
 msgid "A new version of the application is available."
 msgstr "Uma nova versão do aplicativo está disponível."
 
-#: src/components/image-editor/AdjustColorsEditorControls.tsx:250
+#: src/components/image-editor/AdjustColorsEditorControls.tsx:273
 msgid "A value less than 100% makes the image look less colorful, and a value greater than 100% makes it look too colorful"
 msgstr "Um valor menor que 100% faz com que a imagem pareça menos colorida e um valor maior que 100% faz com que ela pareça muito colorida"
 
@@ -152,15 +156,35 @@ msgstr "Marcadores acrílicos"
 msgid "Acrylic Paint"
 msgstr "Tinta acrílica"
 
+#: src/components/color/UndertoneEditor.tsx:196
+msgid "Add"
+msgstr "Adicionar"
+
 #: src/components/empty/EmptyPalette.tsx:53
 msgid "Add a color mixture to the palette"
 msgstr "Adicione uma mistura de cores à paleta"
 
-#: src/components/color/CompareMixtureDrawer.tsx:233
-msgid "Add a little more:"
-msgstr "Adicione um pouco mais:"
+#: src/components/color/CompareMixtureDrawer.tsx:329
+msgid "Add a little more of each paint"
+msgstr "Adicione um pouco mais de cada tinta"
 
-#: src/components/ColorMixer.tsx:246
+#: src/components/color/CompareMixtureDrawer.tsx:335
+msgid "Add a little more of this color to your tint"
+msgstr "Adicione um pouco mais desta cor à sua mistura clareada com branco"
+
+#: src/components/color/CompareMixtureDrawer.tsx:337
+msgid "Add a little more of this paint"
+msgstr "Adicione um pouco mais desta tinta"
+
+#: src/components/color/CompareMixtureDrawer.tsx:381
+msgid "Add a little more water"
+msgstr "Adicione um pouco mais de água"
+
+#: src/components/color/CompareMixtureDrawer.tsx:332
+msgid "Add a little more white to your mix"
+msgstr "Adicione um pouco mais de branco à sua mistura"
+
+#: src/components/ColorMixer.tsx:239
 msgid "Add color"
 msgstr "Adicionar cor"
 
@@ -168,7 +192,7 @@ msgstr "Adicionar cor"
 msgid "Add color mixtures to the palette"
 msgstr "Adicione misturas de cores à paleta"
 
-#: src/components/TwoColorGradient.tsx:213
+#: src/components/TwoColorGradient.tsx:217
 msgid "Add color pair"
 msgstr "Adicionar par de cores"
 
@@ -176,7 +200,7 @@ msgstr "Adicionar par de cores"
 msgid "Add images"
 msgstr "Adicionar imagens"
 
-#: src/components/ColorSetChooser.tsx:694
+#: src/components/ColorSetChooser.tsx:695
 msgid "Add or remove colors to match your actual color set."
 msgstr "Adicione ou remova cores para corresponder ao seu conjunto de cores real."
 
@@ -184,9 +208,13 @@ msgstr "Adicione ou remova cores para corresponder ao seu conjunto de cores real
 msgid "Add to palette"
 msgstr "Adicionar à paleta"
 
-#: src/components/color/ColorMixtureDescription.tsx:95
+#: src/components/color/ColorMixtureDescription.tsx:108
 msgid "Add white in a <0>{whiteRatioText} ratio</0>"
 msgstr "Adicionar branco em uma <0>proporção {whiteRatioText}</0>"
+
+#: src/components/color/MixingRatioHelp.tsx:74
+msgid "Add your mix to the palette. Then open the <0>Palette</0> tab and use <1>Compare your mix</1> to check your swatch."
+msgstr "Adicione sua mistura à paleta. Em seguida, abra a aba <0>Paleta</0> e use <1>Compare sua mistura</1> para conferir sua amostra."
 
 #: src/components/messages.ts:54
 msgid "Adjust colors"
@@ -208,7 +236,7 @@ msgstr "Todos"
 msgid "All app data is stored in the web browser storage, even after installation. Clearing the browser data deletes it all."
 msgstr "Todos os dados do app são armazenados no armazenamento do navegador web, mesmo após a instalação. Limpar os dados do navegador apaga tudo."
 
-#: src/components/ImageEditor.tsx:335
+#: src/components/ImageEditor.tsx:349
 msgid "All edits will be lost"
 msgstr "Todas as edições serão perdidas"
 
@@ -220,7 +248,7 @@ msgstr "Permita o acesso à área de transferência e tente novamente."
 msgid "Alternatively, install the latest version of Chrome, Edge or Opera web browser and click the <0>Install</0> button. In older versions of macOS, this is the only option."
 msgstr "Como alternativa, instale a versão mais recente do navegador Chrome, Edge ou Opera e clique no botão <0>Instalar</0>. Em versões mais antigas do macOS, esta é a única opção."
 
-#: src/components/ImageColorPicker.tsx:266
+#: src/components/ImageColorPicker.tsx:295
 msgid "An underlayer or unifying color is set. Auto palette will apply these settings to the whole photo, not just the area they were chosen for."
 msgstr "Há uma subcamada ou cor unificadora definida. A paleta automática aplicará essas configurações a toda a foto, não apenas à área para a qual foram escolhidas."
 
@@ -232,6 +260,7 @@ msgstr "Ângulo"
 msgid "Application build ID"
 msgstr "ID de compilação do aplicativo"
 
+#: src/components/color/UndertoneEditor.tsx:196
 #: src/components/ColorMixingChart.tsx:208
 msgid "Apply"
 msgstr "Aplicar"
@@ -239,6 +268,14 @@ msgstr "Aplicar"
 #: src/components/color/ConsistencyDescription.tsx:81
 msgid "Apply a layer at <0>{fractionText} of full thickness</0>"
 msgstr "Aplique uma camada com <0>{fractionText} da espessura total</0>"
+
+#: src/components/color/CompareMixtureDrawer.tsx:388
+msgid "Apply a slightly thicker layer"
+msgstr "Aplique uma camada um pouco mais espessa"
+
+#: src/components/color/CompareMixtureDrawer.tsx:383
+msgid "Apply a slightly thinner layer"
+msgstr "Aplique uma camada um pouco mais fina"
 
 #: src/components/color/ConsistencyDescription.tsx:52
 msgid "Apply densely"
@@ -261,15 +298,15 @@ msgid "AR"
 msgstr "AR"
 
 #: src/components/color/AddToPaletteButton.tsx:46
-#: src/components/color/PaletteColorMixtureCard.tsx:135
+#: src/components/color/PaletteColorMixtureCard.tsx:138
 msgid "Are you sure you want to delete this color mixture?"
 msgstr "Tem certeza de que deseja excluir esta mistura de cores?"
 
-#: src/components/ColorSetChooser.tsx:790
+#: src/components/ColorSetChooser.tsx:792
 msgid "Are you sure you want to delete this color set?"
 msgstr "Tem certeza de que deseja excluir este conjunto de cores?"
 
-#: src/components/CustomColorBrandCreator.tsx:526
+#: src/components/CustomColorBrandCreator.tsx:721
 msgid "Are you sure you want to delete this custom brand?"
 msgstr "Tem certeza de que deseja excluir esta marca personalizada?"
 
@@ -277,8 +314,8 @@ msgstr "Tem certeza de que deseja excluir esta marca personalizada?"
 msgid "Are you sure you want to delete this photo?"
 msgstr "Tem certeza de que deseja excluir esta foto?"
 
-#: src/components/ColorSetChooser.tsx:607
-#: src/components/CustomColorBrandCreator.tsx:502
+#: src/components/ColorSetChooser.tsx:608
+#: src/components/CustomColorBrandCreator.tsx:696
 msgid "Art medium"
 msgstr "Técnica artística"
 
@@ -316,7 +353,7 @@ msgstr "O ArtistAssistApp será recarregado após remover os arquivos temporári
 msgid "Aspect ratio"
 msgstr "Proporção de aspecto"
 
-#: src/components/CustomColorBrandCreator.tsx:559
+#: src/components/CustomColorBrandCreator.tsx:757
 msgid "At least one color is required"
 msgstr "Pelo menos uma cor é necessária"
 
@@ -328,11 +365,11 @@ msgstr "Erro de autenticação"
 msgid "Authentication failed"
 msgstr "Falha na autenticação"
 
-#: src/components/image-editor/AdjustColorsEditorControls.tsx:106
+#: src/components/image-editor/AdjustColorsEditorControls.tsx:112
 msgid "Auto"
 msgstr "Automático"
 
-#: src/components/ImageColorPicker.tsx:486
+#: src/components/ImageColorPicker.tsx:535
 msgid "Auto palette"
 msgstr "Paleta automática"
 
@@ -348,11 +385,11 @@ msgstr "A detecção automática está disponível apenas para membros pagos do 
 msgid "Auto-detect is unavailable"
 msgstr "A detecção automática não está disponível"
 
-#: src/components/ImageColorPicker.tsx:484
+#: src/components/ImageColorPicker.tsx:533
 msgid "Automatically find the best color mixtures for this photo."
 msgstr "Encontre automaticamente as melhores misturas de cores para esta foto."
 
-#: src/components/image-editor/AdjustColorsEditorControls.tsx:228
+#: src/components/image-editor/AdjustColorsEditorControls.tsx:254
 msgid "Average color of the white point area"
 msgstr "Cor média da área do ponto branco"
 
@@ -377,37 +414,37 @@ msgstr "Escola Barbizon"
 msgid "Become a paid member"
 msgstr "Torne-se um membro pago"
 
-#: src/components/ImageColorPicker.tsx:371
+#: src/components/ImageColorPicker.tsx:420
 msgid "Blending"
 msgstr "Mesclagem"
 
-#: src/components/ImageColorPicker.tsx:500
+#: src/components/ImageColorPicker.tsx:549
 msgid "By color count"
 msgstr "Por número de cores"
 
-#: src/components/messages.ts:97
+#: src/components/messages.ts:93
 msgid "By date"
 msgstr "Por data"
 
-#: src/components/messages.ts:92
-#: src/components/messages.ts:99
+#: src/components/messages.ts:88
+#: src/components/messages.ts:95
 msgid "By hue"
 msgstr "Por matiz"
 
-#: src/components/messages.ts:91
+#: src/components/messages.ts:87
 msgid "By ID"
 msgstr "Por ID"
 
-#: src/components/messages.ts:93
-#: src/components/messages.ts:100
+#: src/components/messages.ts:89
+#: src/components/messages.ts:96
 msgid "By lightness"
 msgstr "Por luminosidade"
 
-#: src/components/ImageColorPicker.tsx:495
+#: src/components/ImageColorPicker.tsx:544
 msgid "By match"
 msgstr "Por correspondência"
 
-#: src/components/messages.ts:98
+#: src/components/messages.ts:94
 msgid "By name"
 msgstr "Por nome"
 
@@ -420,8 +457,8 @@ msgstr "É necessário acesso à câmera para decalcar em AR"
 #: src/components/cloud/DisconnectCloudButton.tsx:65
 #: src/components/cloud/ImportFromZipFileSelect.tsx:47
 #: src/components/color-set/MergeColorSetsDrawer.tsx:99
-#: src/components/ImageColorPicker.tsx:272
-#: src/components/ImageEditor.tsx:337
+#: src/components/ImageColorPicker.tsx:301
+#: src/components/ImageEditor.tsx:351
 #: src/components/loading/LoadingIndicator.tsx:52
 #: src/components/settings/ResetSettingsButton.tsx:54
 #: src/components/storage/ClearCacheButton.tsx:52
@@ -442,11 +479,15 @@ msgstr "Não é possível usar imagem copiada"
 msgid "Cells"
 msgstr "Células"
 
+#: src/components/ml-model/OnnxModelSelect.tsx:72
+msgid "Charcoal"
+msgstr "Carvão"
+
 #: src/components/Help.tsx:167
 msgid "Check for updates"
 msgstr "Verificar atualizações"
 
-#: src/components/color/CompareMixtureDrawer.tsx:188
+#: src/components/color/CompareMixtureDrawer.tsx:260
 msgid "Check that one square, the white point, is on the white paper or canvas and the other is on your mix. Drag a square to move it."
 msgstr "Verifique se um dos quadrados, o ponto branco, está sobre o papel ou a tela branca e o outro sobre a sua mistura. Arraste um quadrado para movê-lo."
 
@@ -468,10 +509,38 @@ msgstr "Verifique sua conexão e tente novamente."
 msgid "Check your connection and try again. You can still adjust the 4 corners manually."
 msgstr "Verifique sua conexão e tente novamente. Você ainda pode ajustar os 4 cantos manualmente."
 
+#: src/components/CustomColorBrandCreator.tsx:625
+msgid "Choose a blank area of white paper in the photo, away from shadows and glare"
+msgstr "Escolha na foto uma área livre de papel branco, longe de sombras e reflexos"
+
+#: src/components/CustomColorBrandCreator.tsx:231
+msgid "Choose a color"
+msgstr "Escolha uma cor"
+
+#: src/components/CustomColorBrandCreator.tsx:377
+msgid "Choose a different white area, away from shadows and glare"
+msgstr "Escolha outra área branca, longe de sombras e reflexos"
+
+#: src/components/CustomColorBrandCreator.tsx:485
+msgid "Choose a lighter color for the white point"
+msgstr "Escolha uma cor mais clara para o ponto branco"
+
 #: src/components/empty/EmptyColorSet.tsx:122
 #: src/components/empty/EmptyImage.tsx:47
 msgid "Choose a reference photo"
 msgstr "Escolha uma foto de referência"
+
+#: src/components/color/UndertoneEditor.tsx:63
+msgid "Choose a tint lighter than the main color. Avoid pure white."
+msgstr "Escolha uma amostra mais clara que a cor principal. Evite o branco puro."
+
+#: src/components/color/UndertoneEditor.tsx:62
+msgid "Choose a wash lighter than the main color. Avoid bare paper."
+msgstr "Escolha uma amostra mais clara que a cor principal. Evite o papel sem pintura."
+
+#: src/components/ColorMixer.tsx:194
+msgid "Choose up to {MAX_COLORS} colors and set their proportions"
+msgstr "Escolha até {MAX_COLORS} cores e ajuste suas proporções"
 
 #: src/components/ImageStyleTransfer.tsx:64
 msgid "Cityscape"
@@ -482,7 +551,7 @@ msgstr "Paisagem urbana"
 msgid "Clear"
 msgstr "Limpar"
 
-#: src/components/image-editor/RemoveBackgroundEditorControls.tsx:119
+#: src/components/image-editor/RemoveBackgroundEditorControls.tsx:114
 msgid "Clear background color"
 msgstr "Limpar cor de fundo"
 
@@ -492,17 +561,13 @@ msgstr "Limpar cor de fundo"
 msgid "Clear cache"
 msgstr "Limpar cache"
 
-#: src/components/color/UnderlayerColorPicker.tsx:123
+#: src/components/color/UnderlayerColorPicker.tsx:117
 msgid "Clear underlayer"
 msgstr "Limpar subcamada"
 
-#: src/components/ImageColorPicker.tsx:419
+#: src/components/ImageColorPicker.tsx:468
 msgid "Clear unifying color"
 msgstr "Limpar cor unificadora"
-
-#: src/components/image-editor/AdjustColorsEditorControls.tsx:223
-msgid "Click 🖱️ or tap 👆 anywhere in the image to choose a white point."
-msgstr "Clique em 🖱️ ou toque em 👆 em qualquer lugar da imagem para escolher um ponto branco."
 
 #: src/components/ImageSimplifier.tsx:111
 msgid "Click 🖱️ or tap 👆 anywhere in the photo to choose a focal point."
@@ -580,19 +645,19 @@ msgstr "Sincronização na nuvem pausada"
 msgid "Code is required"
 msgstr "Código é obrigatório"
 
-#: src/components/ColorMixer.tsx:192
-#: src/components/CustomColorBrandCreator.tsx:476
+#: src/components/ColorMixer.tsx:189
+#: src/components/CustomColorBrandCreator.tsx:664
 #: src/components/image-editor/ExpandEditorControls.tsx:115
 #: src/components/image-editor/ExpandEditorControls.tsx:234
 #: src/components/image-editor/ExpandEditorControls.tsx:236
 msgid "Color"
 msgstr "Cor"
 
-#: src/components/CustomColorBrandCreator.tsx:491
+#: src/components/CustomColorBrandCreator.tsx:684
 msgid "Color brand"
 msgstr "Marca de cores"
 
-#: src/components/ColorSetChooser.tsx:639
+#: src/components/ColorSetChooser.tsx:640
 msgid "Color brands"
 msgstr "Marcas de cores"
 
@@ -600,8 +665,8 @@ msgstr "Marcas de cores"
 msgid "Color data is currently unavailable. Check your connection and try again."
 msgstr "Os dados de cores não estão disponíveis no momento. Verifique sua conexão e tente novamente."
 
-#: src/components/ImageTonalValues.tsx:136
-#: src/components/ImageTonalValues.tsx:139
+#: src/components/ImageTonalValues.tsx:137
+#: src/components/ImageTonalValues.tsx:140
 msgid "Color map"
 msgstr "Mapa de cores"
 
@@ -613,7 +678,8 @@ msgstr "Misturador de cores"
 msgid "Color mixing chart"
 msgstr "Tabela de mistura de cores"
 
-#: src/components/color/ColorMixtureDescription.tsx:108
+#: src/components/color/ColorMixtureDescription.tsx:125
+#: src/components/color/MixingRatioHelp.tsx:107
 msgid "Color mixture"
 msgstr "Mistura de cores"
 
@@ -625,8 +691,8 @@ msgstr "Seletor de cores"
 msgid "Color realism"
 msgstr "Realismo da cor"
 
-#: src/components/ColorSetChooser.tsx:615
-#: src/components/ImageColorPicker.tsx:608
+#: src/components/ColorSetChooser.tsx:616
+#: src/components/ImageColorPicker.tsx:659
 #: src/components/messages.ts:29
 msgid "Color set"
 msgstr "Conjunto de cores"
@@ -661,7 +727,7 @@ msgstr "Cores necessárias"
 msgid "Colors needed for this palette"
 msgstr "Cores necessárias para esta paleta"
 
-#: src/components/ImageTonalValues.tsx:169
+#: src/components/ImageTonalValues.tsx:180
 msgid "Compare"
 msgstr "Comparar"
 
@@ -673,8 +739,8 @@ msgstr "Comparar imagens"
 msgid "Compare tonal values"
 msgstr "Comparar valores tonais"
 
-#: src/components/color/CompareMixtureDrawer.tsx:151
-#: src/components/color/PaletteColorMixtureCard.tsx:181
+#: src/components/color/CompareMixtureDrawer.tsx:216
+#: src/components/color/PaletteColorMixtureCard.tsx:184
 msgid "Compare your mix"
 msgstr "Compare sua mistura"
 
@@ -702,11 +768,11 @@ msgstr "Conecte o armazenamento na nuvem para manter uma cópia sincronizada dos
 msgid "Connect cloud storage to sync your data across devices"
 msgstr "Conecte o armazenamento na nuvem para sincronizar seus dados entre dispositivos"
 
-#: src/components/ImageColorPicker.tsx:375
+#: src/components/ImageColorPicker.tsx:424
 msgid "Consider colors blended over the underlayer when they match the target better than unblended colors"
 msgstr "Considerar as cores mescladas sobre a subcamada quando corresponderem melhor à cor-alvo do que as cores não mescladas"
 
-#: src/components/ImageColorPicker.tsx:380
+#: src/components/ImageColorPicker.tsx:429
 msgid "Consider transparent layers over the surface or underlayer when they match the target better than opaque mixtures"
 msgstr "Considerar camadas transparentes sobre a superfície ou a subcamada quando corresponderem melhor à cor-alvo do que as misturas opacas"
 
@@ -714,15 +780,15 @@ msgstr "Considerar camadas transparentes sobre a superfície ou a subcamada quan
 msgid "Contact"
 msgstr "Contato"
 
-#: src/components/ImageColorPicker.tsx:271
+#: src/components/ImageColorPicker.tsx:300
 msgid "Continue"
 msgstr "Continuar"
 
-#: src/components/ImageColorPicker.tsx:264
+#: src/components/ImageColorPicker.tsx:293
 msgid "Continue with Auto palette?"
 msgstr "Continuar com a paleta automática?"
 
-#: src/components/ImageColorPicker.tsx:304
+#: src/components/ImageColorPicker.tsx:333
 msgid "Controls how large an area is averaged when you pick a color from the photo."
 msgstr "Define o tamanho da área cuja média é calculada quando você escolhe uma cor da foto."
 
@@ -747,7 +813,7 @@ msgstr "Copie e compartilhe este link"
 msgid "Correct perspective"
 msgstr "Corrigir perspectiva"
 
-#: src/components/image-editor/AdjustColorsEditorControls.tsx:371
+#: src/components/image-editor/AdjustColorsEditorControls.tsx:394
 msgid "Corrected estimation of the temperature of the light source in Kelvin"
 msgstr "Estimativa corrigida da temperatura da fonte de luz em Kelvin"
 
@@ -771,15 +837,15 @@ msgstr "Não foi possível abrir esta foto. Escolha outra."
 msgid "Could not read the file"
 msgstr "Não foi possível ler o arquivo"
 
-#: src/components/ColorSetChooser.tsx:763
+#: src/components/ColorSetChooser.tsx:765
 msgid "Create a duplicate of this color set for further modification"
 msgstr "Crie uma duplicata deste conjunto de cores para modificações posteriores"
 
-#: src/components/ColorSetChooser.tsx:772
+#: src/components/ColorSetChooser.tsx:774
 msgid "Create a new color set by merging existing ones"
 msgstr "Crie um novo conjunto de cores mesclando as já existentes"
 
-#: src/components/ImageColorPicker.tsx:469
+#: src/components/ImageColorPicker.tsx:518
 msgid "Create a palette with up to"
 msgstr "Criar uma paleta com até"
 
@@ -815,11 +881,11 @@ msgstr "Remover desfoque em JPEG"
 
 #: src/components/auth/DeleteAccountButton.tsx:67
 #: src/components/color/AddToPaletteButton.tsx:48
-#: src/components/color/PaletteColorMixtureCard.tsx:137
-#: src/components/ColorSetChooser.tsx:794
-#: src/components/ColorSetChooser.tsx:804
-#: src/components/CustomColorBrandCreator.tsx:531
-#: src/components/CustomColorBrandCreator.tsx:541
+#: src/components/color/PaletteColorMixtureCard.tsx:140
+#: src/components/ColorSetChooser.tsx:796
+#: src/components/ColorSetChooser.tsx:806
+#: src/components/CustomColorBrandCreator.tsx:726
+#: src/components/CustomColorBrandCreator.tsx:736
 #: src/components/image/RecentImageCard.tsx:124
 #: src/components/image/RecentImageCard.tsx:134
 #: src/components/storage/DeleteAppDataButton.tsx:50
@@ -854,7 +920,7 @@ msgid "Delete data on this device"
 msgstr "Excluir dados neste dispositivo"
 
 #: src/components/color/AddToPaletteButton.tsx:52
-#: src/components/color/PaletteColorMixtureCard.tsx:141
+#: src/components/color/PaletteColorMixtureCard.tsx:144
 msgid "Delete from palette"
 msgstr "Excluir da paleta"
 
@@ -863,16 +929,16 @@ msgid "Delete oldest"
 msgstr "Excluir a mais antiga"
 
 #: src/components/color/AddToPaletteButton.tsx:45
-#: src/components/color/PaletteColorMixtureCard.tsx:134
+#: src/components/color/PaletteColorMixtureCard.tsx:137
 msgid "Delete the color mixture"
 msgstr "Excluir a mistura de cores"
 
-#: src/components/ColorSetChooser.tsx:789
+#: src/components/ColorSetChooser.tsx:791
 msgid "Delete the color set"
 msgstr "Excluir o conjunto de cores"
 
-#: src/components/CustomColorBrandCreator.tsx:524
-#: src/components/CustomColorBrandCreator.tsx:536
+#: src/components/CustomColorBrandCreator.tsx:719
+#: src/components/CustomColorBrandCreator.tsx:731
 msgid "Delete the custom brand"
 msgstr "Excluir a marca personalizada"
 
@@ -881,7 +947,7 @@ msgstr "Excluir a marca personalizada"
 msgid "Delete the recent photo"
 msgstr "Excluir a foto recente"
 
-#: src/components/ColorSetChooser.tsx:799
+#: src/components/ColorSetChooser.tsx:801
 msgid "Delete this color set"
 msgstr "Excluir este conjunto de cores"
 
@@ -913,13 +979,17 @@ msgstr "Diagnóstico"
 msgid "Diagonals"
 msgstr "Diagonais"
 
-#: src/components/CustomColorBrandCreator.tsx:458
+#: src/components/CustomColorBrandCreator.tsx:636
 msgid "Diameter"
 msgstr "Diâmetro"
 
 #: src/components/color/ConsistencyDescription.tsx:151
 msgid "Dilute water-based marker ink with water to make it more transparent"
 msgstr "Dilua a tinta dos marcadores à base de água com água para torná-la mais transparente"
+
+#: src/components/color/ConsistencyDescription.tsx:116
+msgid "Dilute watercolor with water to make it more transparent. Read paint and water ratios like mixing ratios, with the paper's white as the second color: 1:3 is paler than 1:1."
+msgstr "Dilua a aquarela em água para deixá-la mais transparente. Leia a proporção de tinta e água como uma proporção de mistura em que o branco do papel é a segunda cor: 1:3 fica mais claro que 1:1."
 
 #: src/components/ColorSetChooser.tsx:236
 msgid "Discard changes"
@@ -961,13 +1031,19 @@ msgstr "A desconexão excluirá tudo o que estiver dentro da pasta do aplicativo
 msgid "Divisionism"
 msgstr "Divisionismo"
 
-#: src/components/ColorSetChooser.tsx:673
+#: src/components/ColorSetChooser.tsx:674
 msgid "Do you have a store-bought or custom color set?"
 msgstr "Você tem um conjunto de cores comprado em loja ou personalizado?"
 
 #: src/components/ColorSetChooser.tsx:251
 msgid "Don't save"
 msgstr "Não salvar"
+
+#: src/components/color/UndertoneEditor.tsx:122
+#: src/components/color/WhitePointPicker.tsx:62
+#: src/components/ImageColorPicker.tsx:375
+msgid "Done"
+msgstr "Concluir"
 
 #: src/stores/cloud-slice.ts:142
 msgid "Downloading image {index} / {count}"
@@ -976,6 +1052,10 @@ msgstr "Baixando imagem {index} / {count}"
 #: src/i18n.ts:136
 msgid "Downloading... {percent}% ({key})"
 msgstr "Baixando... {percent}% ({key})"
+
+#: src/components/color/CompareMixtureDrawer.tsx:63
+msgid "Drag one square onto the white paper or canvas and the other onto your mix to compare them"
+msgstr "Arraste um quadrado para o papel ou a tela branca e o outro para a sua mistura para compará-los"
 
 #: src/components/file/FileSelect.tsx:222
 msgid "Drop the file here..."
@@ -989,7 +1069,7 @@ msgstr "Solte os arquivos aqui..."
 msgid "Dry Pastel"
 msgstr "Pastel seco"
 
-#: src/components/ColorSetChooser.tsx:766
+#: src/components/ColorSetChooser.tsx:768
 msgid "Duplicate"
 msgstr "Duplicar"
 
@@ -997,15 +1077,19 @@ msgstr "Duplicar"
 msgid "Dutch Baroque"
 msgstr "Barroco Holandês"
 
-#: src/components/TwoColorGradient.tsx:200
+#: src/components/TwoColorGradient.tsx:202
 msgid "Each column is a mixing ratio"
 msgstr "Cada coluna é uma proporção de mistura"
 
-#: src/components/TwoColorGradient.tsx:198
+#: src/components/TwoColorGradient.tsx:200
 msgid "Each column is a mixing ratio, each row a consistency"
 msgstr "Cada coluna é uma proporção de mistura, cada linha uma consistência"
 
-#: src/components/CustomColorBrandCreator.tsx:140
+#: src/components/ml-model/OnnxModelSelect.tsx:79
+msgid "Edges"
+msgstr "Bordas"
+
+#: src/components/CustomColorBrandCreator.tsx:160
 msgid "Edit from here on"
 msgstr "Editar daqui em diante"
 
@@ -1013,7 +1097,7 @@ msgstr "Editar daqui em diante"
 msgid "Edit image"
 msgstr "Editar imagem"
 
-#: src/components/ImageEditor.tsx:347
+#: src/components/ImageEditor.tsx:361
 msgid "Edited"
 msgstr "Editada"
 
@@ -1029,13 +1113,18 @@ msgstr "O e-mail é obrigatório"
 msgid "Engraving"
 msgstr "Gravura"
 
-#: src/components/CustomColorBrandCreator.tsx:511
+#: src/components/CustomColorBrandCreator.tsx:242
+#: src/components/CustomColorBrandCreator.tsx:706
 msgid "Enter a name"
 msgstr "Digite um nome"
 
 #: src/components/auth/LoginEmailOtpButton.tsx:92
 msgid "Enter a valid email"
 msgstr "Insira um e-mail válido"
+
+#: src/components/CustomColorBrandCreator.tsx:239
+msgid "Enter an ID"
+msgstr "Digite um ID"
 
 #: src/components/ImageOutline.tsx:245
 msgid "Enter lightbox mode to trace the outline through your paper"
@@ -1057,7 +1146,7 @@ msgstr "Erro"
 msgid "Error description"
 msgstr "Descrição do erro"
 
-#: src/components/image-editor/AdjustColorsEditorControls.tsx:342
+#: src/components/image-editor/AdjustColorsEditorControls.tsx:365
 msgid "Estimated temperature of the light source in Kelvin the image was taken with"
 msgstr "Temperatura estimada da fonte de luz em Kelvin com a qual a imagem foi tirada"
 
@@ -1065,7 +1154,7 @@ msgstr "Temperatura estimada da fonte de luz em Kelvin com a qual a imagem foi t
 msgid "Etching"
 msgstr "Água-forte"
 
-#: src/components/ImageTonalValues.tsx:179
+#: src/components/ImageTonalValues.tsx:190
 msgid "Exit"
 msgstr "Sair"
 
@@ -1082,7 +1171,7 @@ msgstr "Expandir"
 msgid "Expand by"
 msgstr "Expandir em"
 
-#: src/components/CustomColorBrandCreator.tsx:545
+#: src/components/CustomColorBrandCreator.tsx:743
 msgid "Export to file"
 msgstr "Exportar para arquivo"
 
@@ -1111,7 +1200,6 @@ msgid "Fill"
 msgstr "Preencher"
 
 #: src/components/ColorSetChooser.tsx:413
-#: src/components/CustomColorBrandCreator.tsx:394
 msgid "Fill in the required fields"
 msgstr "Preencha os campos obrigatórios"
 
@@ -1135,19 +1223,22 @@ msgstr "Filtrar misturas salvas por valor tonal"
 msgid "Fine detail"
 msgstr "Detalhes finos"
 
-#: src/components/ml-model/OnnxModelSelect.tsx:58
 #: src/components/ml-model/OnnxModelSelect.tsx:86
 #: src/components/ml-model/OnnxModelSelect.tsx:118
 msgid "Finest"
 msgstr "Mais fino"
 
-#: src/components/CustomColorBrandCreator.tsx:217
+#: src/components/CustomColorBrandCreator.tsx:273
 msgid "Finish editing"
 msgstr "Finalizar a edição"
 
 #: src/components/ImageSimplifier.tsx:138
 msgid "Focal point instructions"
 msgstr "Instruções para o ponto focal"
+
+#: src/components/color/CompareMixtureDrawer.tsx:395
+msgid "For a closer match"
+msgstr "Para uma correspondência mais próxima"
 
 #: src/components/image-editor/CropEditorControls.tsx:36
 msgid "Free"
@@ -1161,7 +1252,7 @@ msgstr "Pressão total"
 msgid "Full strength"
 msgstr "Força total"
 
-#: src/components/image-editor/AdjustColorsEditorControls.tsx:297
+#: src/components/image-editor/AdjustColorsEditorControls.tsx:320
 msgid "Gamma"
 msgstr "Gama"
 
@@ -1173,11 +1264,11 @@ msgstr "Obter um código"
 msgid "Gifted membership"
 msgstr "Assinatura presenteada"
 
-#: src/components/ColorSetChooser.tsx:632
+#: src/components/ColorSetChooser.tsx:633
 msgid "Give your color set a name for easy access."
 msgstr "Dê um nome ao seu conjunto de cores para facilitar o acesso."
 
-#: src/components/ImageColorPicker.tsx:371
+#: src/components/ImageColorPicker.tsx:420
 msgid "Glazing"
 msgstr "Veladura"
 
@@ -1210,7 +1301,11 @@ msgstr "Ajuda"
 msgid "High pass"
 msgstr "Passa-alta"
 
-#: src/components/messages.ts:87
+#: src/components/ImageColorPicker.tsx:375
+msgid "Highlight"
+msgstr "Destacar"
+
+#: src/components/messages.ts:83
 msgid "Highlights"
 msgstr "Realces"
 
@@ -1218,13 +1313,17 @@ msgstr "Realces"
 msgid "Horizontal"
 msgstr "Horizontal"
 
+#: src/components/ImageColorPicker.tsx:386
+msgid "How closely an area must match the target color to be highlighted. Lower values highlight more areas."
+msgstr "Quão precisamente uma área deve corresponder à cor-alvo para ser destacada. Valores mais baixos destacam mais áreas."
+
+#: src/components/color/CompareMixtureDrawer.tsx:236
+msgid "If the color changes as it dries, let the swatch dry first. Take a photo in even light. Include some white paper or canvas in the photo so you can set the white point."
+msgstr "Se a cor mudar ao secar, deixe a amostra secar primeiro. Tire uma foto com iluminação uniforme. Inclua um pouco de papel branco ou tela branca na foto para poder definir o ponto branco."
+
 #: src/components/ColorSetChooser.tsx:249
 msgid "If you don't save, changes to the color set may be lost."
 msgstr "Se você não salvar, as alterações no conjunto de cores poderão ser perdidas."
-
-#: src/components/color/CompareMixtureDrawer.tsx:167
-msgid "If your paint changes color as it dries, wait until the swatch is dry. Take the photo in even light, with some of the white paper or canvas showing and no shadows or glare."
-msgstr "Se a tinta mudar de cor ao secar, espere até que a amostra esteja seca. Tire a foto com iluminação uniforme, deixando parte do papel ou da tela branca visível, sem sombras nem reflexos."
 
 #: src/components/ImagesCompare.tsx:173
 msgid "Image ranking"
@@ -1238,7 +1337,7 @@ msgstr "Importar backup"
 msgid "Import backup?"
 msgstr "Importar backup?"
 
-#: src/components/CustomColorBrandCreator.tsx:453
+#: src/components/CustomColorBrandCreator.tsx:603
 msgid "Import from file"
 msgstr "Importar de arquivo"
 
@@ -1270,15 +1369,11 @@ msgstr "Instalar o ArtistAssistApp"
 msgid "Install update"
 msgstr "Instalar atualização"
 
-#: src/components/ml-model/OnnxModelSelect.tsx:79
-msgid "Instant"
-msgstr "Instantâneo"
-
-#: src/components/image-editor/AdjustColorsEditorControls.tsx:368
+#: src/components/image-editor/AdjustColorsEditorControls.tsx:391
 msgid "Intended color temperature (K)"
 msgstr "Temperatura de cor pretendida (K)"
 
-#: src/components/CustomColorBrandCreator.tsx:348
+#: src/components/CustomColorBrandCreator.tsx:470
 msgid "Invalid custom color brand file"
 msgstr "Arquivo de marca de cores personalizada inválido"
 
@@ -1295,9 +1390,9 @@ msgid "It can be difficult to choose between multiple images. Comparing each ima
 msgstr "Pode ser difícil escolher entre várias imagens. Comparar cada imagem com outras em pares simplifica a escolha e ajuda a identificar a preferida."
 
 #: src/components/color/AddToPaletteButton.tsx:49
-#: src/components/color/PaletteColorMixtureCard.tsx:138
-#: src/components/ColorSetChooser.tsx:795
-#: src/components/CustomColorBrandCreator.tsx:532
+#: src/components/color/PaletteColorMixtureCard.tsx:141
+#: src/components/ColorSetChooser.tsx:797
+#: src/components/CustomColorBrandCreator.tsx:727
 #: src/components/image/RecentImageCard.tsx:125
 #: src/components/palette/PaletteGrid.tsx:157
 msgid "Keep"
@@ -1340,7 +1435,7 @@ msgstr "Usado pela última vez {dateText}"
 msgid "Left to compare: {unfinishedGamesSize}"
 msgstr "Faltam comparar: {unfinishedGamesSize}"
 
-#: src/components/ImageColorPicker.tsx:548
+#: src/components/ImageColorPicker.tsx:598
 msgid "Less"
 msgstr "Menos"
 
@@ -1348,7 +1443,7 @@ msgstr "Menos"
 msgid "Light"
 msgstr "Leve"
 
-#: src/components/messages.ts:86
+#: src/components/messages.ts:82
 msgid "Light tones"
 msgstr "Tons claros"
 
@@ -1393,11 +1488,11 @@ msgstr "Pintura solta"
 msgid "Loose painting is available only to paid Patreon members"
 msgstr "A pintura solta está disponível apenas para membros pagantes do Patreon"
 
-#: src/components/image-editor/AdjustColorsEditorControls.tsx:273
+#: src/components/image-editor/AdjustColorsEditorControls.tsx:296
 msgid "Low input and high input"
 msgstr "Entrada baixa e alta"
 
-#: src/components/image-editor/AdjustColorsEditorControls.tsx:317
+#: src/components/image-editor/AdjustColorsEditorControls.tsx:340
 msgid "Low output and high output"
 msgstr "Saída baixa e alta"
 
@@ -1435,7 +1530,7 @@ msgid "Medium"
 msgstr "Médias"
 
 #: src/components/color-set/MergeColorSetsDrawer.tsx:96
-#: src/components/ColorSetChooser.tsx:776
+#: src/components/ColorSetChooser.tsx:778
 msgid "Merge"
 msgstr "Mesclar"
 
@@ -1443,12 +1538,12 @@ msgstr "Mesclar"
 msgid "Merge color sets"
 msgstr "Mesclar conjuntos de cores"
 
-#: src/components/image-editor/AdjustColorsEditorControls.tsx:295
-#: src/components/messages.ts:85
+#: src/components/image-editor/AdjustColorsEditorControls.tsx:318
+#: src/components/messages.ts:81
 msgid "Midtones"
 msgstr "Tons médios"
 
-#: src/components/color/ColorMixtureDescription.tsx:70
+#: src/components/color/ColorMixtureDescription.tsx:75
 msgid "Mix colors in a <0>{partsRatioText} ratio</0>"
 msgstr "Misture cores em uma <0>proporção {partsRatioText}</0>"
 
@@ -1461,31 +1556,35 @@ msgid "Mix paint and water in a <0>{ratioText} ratio</0>"
 msgstr "Misture tinta e água em uma <0>proporção {ratioText}</0>"
 
 #: src/components/color/ConsistencyDescription.tsx:123
-msgid "Mix the paint with a glazing medium, such as linseed oil, to apply a thinner, more transparent layer"
-msgstr "Misture a tinta com um medium para veladura, como óleo de linhaça, para aplicar uma camada mais fina e transparente"
+msgid "Mix the paint with a glazing medium, such as linseed oil, to apply a thinner, more transparent layer. The fraction shows how much color to aim for: 1/2 has more color than 1/4."
+msgstr "Misture a tinta com um médium para veladura, como óleo de linhaça, para aplicar uma camada mais fina e transparente. A fração indica a intensidade de cor desejada: 1/2 dá uma cor mais intensa que 1/4."
 
 #: src/components/color/ConsistencyDescription.tsx:130
-msgid "Mix the paint with an acrylic glazing medium to apply a thinner, more transparent layer"
-msgstr "Misture a tinta com um medium acrílico para veladura para aplicar uma camada mais fina e transparente"
+msgid "Mix the paint with an acrylic glazing medium to apply a thinner, more transparent layer. The fraction shows how much color to aim for: 1/2 has more color than 1/4."
+msgstr "Misture a tinta com um médium acrílico para veladura para aplicar uma camada mais fina e transparente. A fração indica a intensidade de cor desejada: 1/2 dá uma cor mais intensa que 1/4."
 
 #: src/components/color/ColorMatchCard.tsx:154
-#: src/components/color/PaletteColorMixtureCard.tsx:164
+#: src/components/color/PaletteColorMixtureCard.tsx:167
 msgid "Mix this color into every mixture."
 msgstr "Misture esta cor em cada mistura."
 
-#: src/components/color/CompareMixtureDrawer.tsx:243
-msgid "Mix well and take a new photo"
-msgstr "Misture bem e tire uma nova foto"
+#: src/components/color/CompareMixtureDrawer.tsx:107
+msgid "Mix your color with white in a {tintRatio} ratio and paint a swatch"
+msgstr "Misture sua cor com branco na proporção {tintRatio} e pinte uma amostra"
 
-#: src/components/ColorMixer.tsx:164
+#: src/components/color/CompareMixtureDrawer.tsx:110
+msgid "Mix your color with white in a {tintRatio} ratio. Paint a swatch at {thickness} of full thickness."
+msgstr "Misture sua cor com branco na proporção {tintRatio}. Pinte uma amostra com {thickness} da espessura total."
+
+#: src/components/ColorMixer.tsx:161
 msgid "Mix your colors in any proportions so you don't waste real paints"
 msgstr "Misture suas cores em qualquer proporção para não desperdiçar tintas reais"
 
-#: src/components/color/ReflectanceChartDrawer.tsx:99
+#: src/components/color/ReflectanceChartDrawer.tsx:105
 msgid "Mixture"
 msgstr "Mistura"
 
-#: src/components/color/ReflectanceChartDrawer.tsx:113
+#: src/components/color/ReflectanceChartDrawer.tsx:119
 #: src/components/image-editor/ColorizeEditorControls.tsx:80
 #: src/components/image-editor/RemoveBackgroundEditorControls.tsx:69
 #: src/components/image-editor/RestoreEditorControls.tsx:64
@@ -1495,14 +1594,13 @@ msgstr "Mistura"
 msgid "Mode"
 msgstr "Modo"
 
-#: src/components/ImageColorPicker.tsx:548
+#: src/components/ImageColorPicker.tsx:598
 msgid "More"
 msgstr "Mais"
 
 #: src/components/ColorMixingChart.tsx:217
 #: src/components/image/ImageSaveButton.tsx:66
 #: src/components/image/ImageToolbar.tsx:217
-#: src/components/ImageColorPicker.tsx:354
 #: src/components/ImageLimitedPalette.tsx:181
 msgid "More actions"
 msgstr "Mais ações"
@@ -1511,25 +1609,25 @@ msgstr "Mais ações"
 msgid "Mosaic"
 msgstr "Mosaico"
 
-#: src/components/color/CompareMixtureDrawer.tsx:137
+#: src/components/color/CompareMixtureDrawer.tsx:70
 msgid "Move the squares so they do not overlap"
 msgstr "Mova os quadrados para que não se sobreponham"
 
-#: src/components/color/CompareMixtureDrawer.tsx:135
+#: src/components/color/CompareMixtureDrawer.tsx:68
 msgid "Move the white point to the white paper or canvas, away from shadows and glare"
 msgstr "Mova o ponto branco para o papel ou a tela branca, longe de sombras e reflexos"
 
-#: src/components/ColorSetChooser.tsx:631
-#: src/components/CustomColorBrandCreator.tsx:196
-#: src/components/CustomColorBrandCreator.tsx:510
+#: src/components/ColorSetChooser.tsx:632
+#: src/components/CustomColorBrandCreator.tsx:243
+#: src/components/CustomColorBrandCreator.tsx:705
 msgid "Name"
 msgstr "Nome"
 
-#: src/components/CustomColorBrandCreator.tsx:513
+#: src/components/CustomColorBrandCreator.tsx:708
 msgid "Name a brand"
 msgstr "Nomear a marca"
 
-#: src/components/ColorSetChooser.tsx:635
+#: src/components/ColorSetChooser.tsx:636
 msgid "Name a color set"
 msgstr "Nomear o conjunto de cores"
 
@@ -1566,7 +1664,7 @@ msgstr "Novo tamanho: {outputWidth} × {outputHeight}"
 msgid "Next charge date"
 msgstr "Próxima data de cobrança"
 
-#: src/components/color/CompareMixtureDrawer.tsx:251
+#: src/components/color/CompareMixtureDrawer.tsx:353
 msgid "No better match found. Check the swatch and lighting."
 msgstr "Não foi encontrada uma correspondência melhor. Verifique a amostra e a iluminação."
 
@@ -1583,7 +1681,7 @@ msgstr "Nenhuma mistura de cores é melhor do que a subcamada nua"
 msgid "No color mixtures match the filter"
 msgstr "Nenhuma mistura de cores corresponde ao filtro"
 
-#: src/components/ImageColorPicker.tsx:282
+#: src/components/ImageColorPicker.tsx:311
 msgid "No palette colors matched the current color set and settings"
 msgstr "Nenhuma cor da paleta correspondeu ao conjunto de cores e às configurações atuais"
 
@@ -1604,6 +1702,11 @@ msgstr "Renascença do Norte"
 msgid "Not sure which email Patreon uses? Check your <0>Patreon basic settings</0>."
 msgstr "Não sabe qual e-mail o Patreon usa? Verifique suas <0>configurações básicas do Patreon</0>."
 
+#: src/components/ImageTonalValues.tsx:147
+#: src/components/ImageTonalValues.tsx:150
+msgid "Notan"
+msgstr "Notan"
+
 #: src/components/share/ShareModal.tsx:96
 msgid "Nothing to share"
 msgstr "Nada para compartilhar"
@@ -1616,7 +1719,7 @@ msgstr "Número de pinceladas na pintura"
 msgid "Number of cells on the smaller side (vertical or horizontal)"
 msgstr "Número de células no lado menor (vertical ou horizontal)"
 
-#: src/components/image-editor/AdjustColorsEditorControls.tsx:107
+#: src/components/image-editor/AdjustColorsEditorControls.tsx:113
 msgid "Off"
 msgstr "Desativado"
 
@@ -1636,7 +1739,7 @@ msgstr "Na diagonal estão as cores puras a força total. Acima da diagonal est�
 msgid "On the diagonal are the pure colors at full strength. Off the diagonal is each pair mixed in a 1:1 ratio."
 msgstr "Na diagonal estão as cores puras a força total. Fora da diagonal, cada par é misturado na proporção 1:1."
 
-#: src/components/ColorSetChooser.tsx:654
+#: src/components/ColorSetChooser.tsx:655
 msgid "Only a limited number of color brands are available in the free version"
 msgstr "Apenas um número limitado de marcas de cores está disponível na versão gratuita"
 
@@ -1685,7 +1788,7 @@ msgstr "Ou selecione entre suas fotos recentes"
 msgid "Original"
 msgstr "Original"
 
-#: src/components/image-editor/AdjustColorsEditorControls.tsx:339
+#: src/components/image-editor/AdjustColorsEditorControls.tsx:362
 msgid "Original color temperature (K)"
 msgstr "Temperatura de cor original (K)"
 
@@ -1694,11 +1797,11 @@ msgstr "Temperatura de cor original (K)"
 msgid "Outline"
 msgstr "Contorno"
 
-#: src/components/image-editor/AdjustColorsEditorControls.tsx:315
+#: src/components/image-editor/AdjustColorsEditorControls.tsx:338
 msgid "Output levels"
 msgstr "Níveis de saída"
 
-#: src/components/color/ColorMixtureDescription.tsx:133
+#: src/components/color/ColorMixtureDescription.tsx:150
 msgid "over"
 msgstr "sobre"
 
@@ -1707,9 +1810,25 @@ msgstr "sobre"
 msgid "Paint"
 msgstr "Pintar"
 
-#: src/components/color/CompareMixtureDrawer.tsx:161
-msgid "Paint a swatch of your mix at full strength on white paper or canvas. For a wash or thin layer, test the mix before you thin it."
-msgstr "Pinte uma amostra da sua mistura sem diluir sobre papel branco ou tela branca. Para uma aguada ou uma camada fina, teste a mistura antes de diluí-la."
+#: src/components/color/CompareMixtureDrawer.tsx:406
+msgid "Paint a fresh swatch and take another photo"
+msgstr "Pinte uma nova amostra e tire outra foto"
+
+#: src/components/color/CompareMixtureDrawer.tsx:123
+msgid "Paint a swatch at {thickness} of full thickness"
+msgstr "Pinte uma amostra com {thickness} da espessura total"
+
+#: src/components/color/CompareMixtureDrawer.tsx:117
+msgid "Paint a swatch of your mix"
+msgstr "Pinte uma amostra da sua mistura"
+
+#: src/components/color/CompareMixtureDrawer.tsx:121
+msgid "Paint a wash using a {ratio} ratio of paint to water"
+msgstr "Pinte uma aguada com tinta e água na proporção {ratio}"
+
+#: src/components/color/CompareMixtureDrawer.tsx:230
+msgid "Paint over the same background color as in the recipe"
+msgstr "Pinte sobre a mesma cor de fundo indicada na receita"
 
 #: src/components/ImagePainting.tsx:162
 msgid "Painting"
@@ -1739,14 +1858,22 @@ msgstr "Falha na verificação da assinatura do Patreon"
 msgid "Patron status"
 msgstr "Status de Patron"
 
-#: src/components/image-editor/AdjustColorsEditorControls.tsx:104
-#: src/components/image-editor/AdjustColorsEditorControls.tsx:202
+#: src/components/ml-model/OnnxModelSelect.tsx:65
+msgid "Pen"
+msgstr "Caneta"
+
+#: src/components/ml-model/OnnxModelSelect.tsx:58
+msgid "Pencil"
+msgstr "Lápis"
+
+#: src/components/image-editor/AdjustColorsEditorControls.tsx:110
+#: src/components/image-editor/AdjustColorsEditorControls.tsx:232
 msgid "Percentile"
 msgstr "Percentil"
 
-#: src/components/image-editor/AdjustColorsEditorControls.tsx:177
-msgid "Percentile: White balance from brightest areas, good for most photos. Reference: Manual white balance using selected white area. Auto: Sets the black and white points of each color channel, good for faded photos."
-msgstr "Percentil: Balanço de branco das áreas mais claras, adequado para a maioria das fotos. Referência: Balanço de branco manual usando a área branca selecionada. Automático: Define os pontos preto e branco de cada canal de cor, adequado para fotos desbotadas."
+#: src/components/image-editor/AdjustColorsEditorControls.tsx:207
+msgid "Percentile uses the brightest areas in each color channel and works well for most photos. Reference uses a detected white area that you can change. Auto sets the black and white points of each channel and works well for faded photos."
+msgstr "Percentil usa as áreas mais claras de cada canal de cor e funciona bem para a maioria das fotos. Referência usa uma área branca detectada que você pode alterar. Automático define os pontos preto e branco de cada canal e funciona bem para fotos desbotadas."
 
 #: src/components/Help.tsx:191
 msgid "Persistent storage"
@@ -1776,9 +1903,13 @@ msgstr "Foto indisponível. Restaure-a do seu armazenamento na nuvem ou selecion
 msgid "Photo unavailable. Select the original again to repair it."
 msgstr "Foto indisponível. Selecione o original novamente para repará-la."
 
-#: src/components/color/CompareMixtureDrawer.tsx:184
+#: src/components/color/CompareMixtureDrawer.tsx:251
 msgid "Photo with squares on the white point and your mix"
 msgstr "Foto com quadrados sobre o ponto branco e sua mistura"
+
+#: src/components/color/WhitePointPicker.tsx:62
+msgid "Pick"
+msgstr "Escolher"
 
 #: src/components/empty/EmptyPalette.tsx:44
 msgid "Pick a target color"
@@ -1885,32 +2016,40 @@ msgstr "Classificação: {player1RatingText}"
 msgid "Rating: {player2RatingText}"
 msgstr "Avaliação: {player2RatingText}"
 
-#: src/components/ColorMixer.tsx:188
+#: src/components/ColorMixer.tsx:185
 msgid "Ratio"
 msgstr "Proporção"
+
+#: src/components/color/MixingRatioHelp.tsx:68
+msgid "Ratios are a starting point. Add stronger paints a little at a time and adjust by eye."
+msgstr "As proporções são um ponto de partida. Adicione aos poucos as tintas com maior poder de tingimento e ajuste a mistura a olho."
 
 #: src/components/ImageStyleTransfer.tsx:69
 msgid "Realism"
 msgstr "Realismo"
 
-#: src/components/ImageEditor.tsx:332
+#: src/components/color/MixingRatioHelp.tsx:116
+msgid "Red"
+msgstr "Vermelho"
+
+#: src/components/ImageEditor.tsx:346
 msgid "Redo"
 msgstr "Refazer"
 
-#: src/components/ImageColorPicker.tsx:438
+#: src/components/ImageColorPicker.tsx:487
 msgid "Reduce color palette to"
 msgstr "Reduzir a paleta de cores para"
 
-#: src/components/ImageColorPicker.tsx:457
+#: src/components/ImageColorPicker.tsx:506
 msgid "Reduce colors"
 msgstr "Reduzir as cores"
 
-#: src/components/ImageColorPicker.tsx:455
+#: src/components/ImageColorPicker.tsx:504
 msgid "Reduce the number of colors in the photo."
 msgstr "Reduz o número de cores na foto."
 
 #: src/components/color/ColorSwatchDrawer.tsx:92
-#: src/components/image-editor/AdjustColorsEditorControls.tsx:105
+#: src/components/image-editor/AdjustColorsEditorControls.tsx:111
 msgid "Reference"
 msgstr "Referência"
 
@@ -1919,7 +2058,7 @@ msgid "Reference photo"
 msgstr "Foto de referência"
 
 #: src/components/color/ColorMatchCard.tsx:132
-#: src/components/ColorMixer.tsx:256
+#: src/components/ColorMixer.tsx:249
 msgid "Reflectance"
 msgstr "Refletância"
 
@@ -1927,11 +2066,15 @@ msgstr "Refletância"
 msgid "Reload"
 msgstr "Recarregar"
 
+#: src/components/color/UndertoneEditor.tsx:185
+msgid "Remove"
+msgstr "Remover"
+
 #: src/components/cloud/CloudFeedbackHandler.tsx:80
 msgid "Remove and continue"
 msgstr "Remover e continuar"
 
-#: src/components/image-editor/RemoveBackgroundEditorControls.tsx:136
+#: src/components/image-editor/RemoveBackgroundEditorControls.tsx:131
 #: src/components/messages.ts:55
 msgid "Remove background"
 msgstr "Remover fundo"
@@ -1957,12 +2100,6 @@ msgstr "Remove o ruído e a granulação"
 msgid "Removing objects is available only to paid Patreon members"
 msgstr "A remoção de objetos está disponível apenas para membros pagos do Patreon"
 
-#: src/components/CustomColorBrandCreator.tsx:184
-#: src/components/CustomColorBrandCreator.tsx:192
-#: src/components/CustomColorBrandCreator.tsx:195
-msgid "Required"
-msgstr "Obrigatório"
-
 #: src/components/install/InstallDrawer.tsx:124
 msgid "Requires iOS 17+ or iPadOS 17+."
 msgstr "Requer iOS 17+ ou iPadOS 17+."
@@ -1975,8 +2112,8 @@ msgstr "Requer macOS Sonoma ou posterior."
 msgid "Resend code"
 msgstr "Reenviar código"
 
-#: src/components/ImageEditor.tsx:336
-#: src/components/ImageEditor.tsx:341
+#: src/components/ImageEditor.tsx:350
+#: src/components/ImageEditor.tsx:355
 #: src/components/settings/ResetSettingsButton.tsx:53
 msgid "Reset"
 msgstr "Redefinir"
@@ -2022,24 +2159,24 @@ msgstr "Girar"
 msgid "Rotate clockwise"
 msgstr "Girar no sentido horário"
 
-#: src/components/ImageColorPicker.tsx:301
+#: src/components/ImageColorPicker.tsx:330
 msgid "Sample size"
 msgstr "Tamanho da amostra"
 
-#: src/components/image-editor/AdjustColorsEditorControls.tsx:247
+#: src/components/image-editor/AdjustColorsEditorControls.tsx:270
 msgid "Saturation (%)"
 msgstr "Saturação (%)"
 
 #: src/components/ColorMixingChart.tsx:158
 #: src/components/ColorSetChooser.tsx:250
-#: src/components/CustomColorBrandCreator.tsx:518
+#: src/components/CustomColorBrandCreator.tsx:713
 #: src/components/image/ImageSaveButton.tsx:40
 #: src/components/image/ImageToolbar.tsx:140
 #: src/components/ImageLimitedPalette.tsx:153
 msgid "Save"
 msgstr "Salvar"
 
-#: src/components/ColorSetChooser.tsx:758
+#: src/components/ColorSetChooser.tsx:760
 msgid "Save & continue"
 msgstr "Salvar e continuar"
 
@@ -2051,7 +2188,7 @@ msgstr "Salvar backup"
 msgid "Save changes to the color set?"
 msgstr "Salvar alterações no conjunto de cores?"
 
-#: src/components/ColorSetChooser.tsx:753
+#: src/components/ColorSetChooser.tsx:755
 msgid "Save the changes to this color set"
 msgstr "Salvar as alterações neste conjunto de cores"
 
@@ -2059,11 +2196,11 @@ msgstr "Salvar as alterações neste conjunto de cores"
 msgid "Seascape"
 msgstr "Paisagem marítima"
 
-#: src/components/CustomColorBrandCreator.tsx:492
+#: src/components/CustomColorBrandCreator.tsx:685
 msgid "Select a color brand"
 msgstr "Selecione uma marca de cores"
 
-#: src/components/ColorSetChooser.tsx:617
+#: src/components/ColorSetChooser.tsx:618
 msgid "Select a color set"
 msgstr "Selecione um conjunto de cores"
 
@@ -2071,7 +2208,7 @@ msgstr "Selecione um conjunto de cores"
 msgid "Select a reference photo from your device to paint from"
 msgstr "Selecione no seu dispositivo uma foto de referência para pintar a partir dela"
 
-#: src/components/ColorSetChooser.tsx:671
+#: src/components/ColorSetChooser.tsx:672
 msgid "Select a standard or custom color set"
 msgstr "Selecione um conjunto de cores padrão ou personalizado"
 
@@ -2079,16 +2216,16 @@ msgstr "Selecione um conjunto de cores padrão ou personalizado"
 msgid "Select a style to transfer to your reference photo"
 msgstr "Selecione um estilo para transferir para sua foto de referência"
 
-#: src/components/ColorSetChooser.tsx:608
-#: src/components/CustomColorBrandCreator.tsx:503
+#: src/components/ColorSetChooser.tsx:609
+#: src/components/CustomColorBrandCreator.tsx:697
 msgid "Select an art medium"
 msgstr "Selecione uma técnica artística"
 
-#: src/components/CustomColorBrandCreator.tsx:441
+#: src/components/CustomColorBrandCreator.tsx:591
 msgid "Select an image that contains a color chart"
 msgstr "Selecione uma imagem que contenha uma cartela de cores"
 
-#: src/components/ImageEditor.tsx:297
+#: src/components/ImageEditor.tsx:311
 msgid "Select an image to edit"
 msgstr "Selecione uma imagem para editar"
 
@@ -2096,7 +2233,7 @@ msgstr "Selecione uma imagem para editar"
 msgid "Select art medium"
 msgstr "Selecionar técnica artística"
 
-#: src/components/ColorSetChooser.tsx:692
+#: src/components/ColorSetChooser.tsx:693
 msgid "Select at least one color"
 msgstr "Selecione pelo menos uma cor"
 
@@ -2104,7 +2241,7 @@ msgstr "Selecione pelo menos uma cor"
 msgid "Select at least one color before saving the color set."
 msgstr "Selecione pelo menos uma cor antes de salvar o conjunto de cores."
 
-#: src/components/ColorSetChooser.tsx:641
+#: src/components/ColorSetChooser.tsx:642
 msgid "Select at least one color brand"
 msgstr "Selecione pelo menos uma marca de cores"
 
@@ -2112,7 +2249,7 @@ msgstr "Selecione pelo menos uma marca de cores"
 msgid "Select brands"
 msgstr "Selecionar marcas"
 
-#: src/components/ColorSetChooser.tsx:640
+#: src/components/ColorSetChooser.tsx:641
 msgid "Select brands that you use."
 msgstr "Selecione as marcas que você usa."
 
@@ -2120,7 +2257,7 @@ msgstr "Selecione as marcas que você usa."
 msgid "Select color"
 msgstr "Selecionar cor"
 
-#: src/components/TwoColorGradient.tsx:149
+#: src/components/TwoColorGradient.tsx:150
 msgid "Select color pairs to chart every mixing ratio and consistency"
 msgstr "Selecione pares de cores para mapear cada proporção e consistência de mistura"
 
@@ -2145,12 +2282,12 @@ msgstr "Selecione entre suas marcas recentes"
 msgid "Select from your recent color sets"
 msgstr "Selecione entre seus conjuntos de cores recentes"
 
-#: src/components/ColorSetChooser.tsx:616
+#: src/components/ColorSetChooser.tsx:617
 msgid "Select from your recent color sets or create a new one."
 msgstr "Selecione um dos seus conjuntos de cores recentes ou crie um novo."
 
-#: src/components/CustomColorBrandCreator.tsx:446
-#: src/components/ImageEditor.tsx:301
+#: src/components/CustomColorBrandCreator.tsx:596
+#: src/components/ImageEditor.tsx:315
 msgid "Select image"
 msgstr "Selecionar imagem"
 
@@ -2166,7 +2303,7 @@ msgstr "Selecione imagens para classificar usando comparação de pares"
 msgid "Select language"
 msgstr "Selecionar idioma"
 
-#: src/components/ColorMixer.tsx:214
+#: src/components/ColorMixer.tsx:207
 msgid "Select part"
 msgstr "Selecione a parte"
 
@@ -2187,17 +2324,13 @@ msgstr "Selecione a imagem de estilo"
 msgid "Select the color sets you want to merge. A new color set will be created that includes all the colors from the selected sets."
 msgstr "Selecione os conjuntos de cores que você quer mesclar. Um novo conjunto de cores será criado que incluirá todas as cores dos conjuntos selecionados."
 
-#: src/components/TwoColorGradient.tsx:162
+#: src/components/TwoColorGradient.tsx:163
 msgid "Select the first color"
 msgstr "Selecione a primeira cor"
 
-#: src/components/TwoColorGradient.tsx:171
+#: src/components/TwoColorGradient.tsx:172
 msgid "Select the second color"
 msgstr "Selecione a segunda cor"
-
-#: src/components/ColorMixer.tsx:196
-msgid "Select up to {MAX_COLORS} colors to mix and specify the part of each color in the resulting mix"
-msgstr "Selecione até {MAX_COLORS} cores para misturar e especifique a parte de cada cor na mistura resultante"
 
 #: src/components/empty/EmptyColorSet.tsx:99
 msgid "Select your art medium, color brands, and colors"
@@ -2241,49 +2374,45 @@ msgid "Set as reference"
 msgstr "Definir como referência"
 
 #: src/components/color/ColorMatchCard.tsx:145
-#: src/components/color/PaletteColorMixtureCard.tsx:155
+#: src/components/color/PaletteColorMixtureCard.tsx:158
 msgid "Set as underlayer"
 msgstr "Definir como subcamada"
 
 #: src/components/color/ColorMatchCard.tsx:141
-#: src/components/color/PaletteColorMixtureCard.tsx:151
+#: src/components/color/PaletteColorMixtureCard.tsx:154
 msgid "Set as underlayer for blending."
 msgstr "Definir como subcamada para mesclagem."
 
 #: src/components/color/ColorMatchCard.tsx:141
-#: src/components/color/PaletteColorMixtureCard.tsx:151
+#: src/components/color/PaletteColorMixtureCard.tsx:154
 msgid "Set as underlayer for glazing."
 msgstr "Definir como subcamada para veladura."
 
 #: src/components/color/ColorMatchCard.tsx:157
-#: src/components/color/PaletteColorMixtureCard.tsx:167
+#: src/components/color/PaletteColorMixtureCard.tsx:170
 msgid "Set as unifying color"
 msgstr "Definir como cor unificadora"
 
-#: src/components/messages.ts:84
+#: src/components/messages.ts:80
 msgid "Shadows"
 msgstr "Sombras"
 
-#: src/components/image-editor/AdjustColorsEditorControls.tsx:271
+#: src/components/image-editor/AdjustColorsEditorControls.tsx:294
 msgid "Shadows and highlights"
 msgstr "Sombras e realces"
 
-#: src/components/ColorSetChooser.tsx:814
+#: src/components/ColorSetChooser.tsx:816
 #: src/components/share/ShareModal.tsx:81
 msgid "Share"
 msgstr "Compartilhar"
 
-#: src/components/ColorSetChooser.tsx:811
+#: src/components/ColorSetChooser.tsx:813
 msgid "Share this color set"
 msgstr "Compartilhar este conjunto de cores"
 
 #: src/components/share/ShareModal.tsx:60
 msgid "Share your color set"
 msgstr "Compartilhe seu conjunto de cores"
-
-#: src/components/ml-model/OnnxModelSelect.tsx:65
-msgid "Sharp"
-msgstr "Nítido"
 
 #: src/components/image-editor/SharpenEditorControls.tsx:95
 #: src/components/messages.ts:59
@@ -2294,7 +2423,7 @@ msgstr "Aumentar nitidez"
 msgid "Show all"
 msgstr "Mostrar todas"
 
-#: src/components/ImageColorPicker.tsx:346
+#: src/components/ImageColorPicker.tsx:371
 msgid "Show areas on the photo that match this color."
 msgstr "Mostra as áreas da foto que correspondem a esta cor."
 
@@ -2302,15 +2431,11 @@ msgstr "Mostra as áreas da foto que correspondem a esta cor."
 msgid "Show grid"
 msgstr "Mostrar grade"
 
-#: src/components/ImageColorPicker.tsx:345
-msgid "Show matching areas"
-msgstr "Mostrar áreas correspondentes"
-
 #: src/components/ImageChooser.tsx:154
 msgid "Show older photos"
 msgstr "Mostrar fotos mais antigas"
 
-#: src/components/color/PaletteColorMixtureCard.tsx:128
+#: src/components/color/PaletteColorMixtureCard.tsx:131
 msgid "Show on photo"
 msgstr "Mostrar na foto"
 
@@ -2318,7 +2443,7 @@ msgstr "Mostrar na foto"
 msgid "Show or hide diagonal lines"
 msgstr "Mostrar ou ocultar linhas diagonais"
 
-#: src/components/color/PaletteColorMixtureCard.tsx:122
+#: src/components/color/PaletteColorMixtureCard.tsx:125
 msgid "Show this color on the reference photo."
 msgstr "Mostra esta cor na foto de referência."
 
@@ -2326,11 +2451,12 @@ msgstr "Mostra esta cor na foto de referência."
 msgid "Sign in required"
 msgstr "Login necessário"
 
-#: src/components/color/ReflectanceChartDrawer.tsx:98
+#: src/components/color/ReflectanceChartDrawer.tsx:104
+#: src/components/ImageColorPicker.tsx:383
 msgid "Similarity"
 msgstr "Similaridade"
 
-#: src/components/color/ReflectanceChartDrawer.tsx:115
+#: src/components/color/ReflectanceChartDrawer.tsx:121
 msgid "Similarity mode compares the target and suggested colors. In Mixture mode, the parts of the color that make up the mixture are displayed."
 msgstr "O modo de similaridade compara as cores de destino e sugeridas. No modo Mistura, as partes da cor que compõem a mistura são exibidas."
 
@@ -2354,7 +2480,7 @@ msgstr "Sobreponha levemente as áreas de pastel de cores diferentes e esfume co
 msgid "Slightly overlap wax pastel areas of different colors and blend firmly to create a smooth transition"
 msgstr "Sobreponha levemente as áreas de pastel de cera de cores diferentes e esfume com firmeza para criar uma transição suave"
 
-#: src/components/image-editor/AdjustColorsEditorControls.tsx:204
+#: src/components/image-editor/AdjustColorsEditorControls.tsx:234
 msgid "Smaller percentile values correspond to stronger whitening"
 msgstr "Valores de percentil menores correspondem a um clareamento mais forte"
 
@@ -2376,22 +2502,22 @@ msgstr "Algo deu errado"
 
 #: src/components/color-set/ColorSelect.tsx:122
 #: src/components/ColorMixingChart.tsx:122
-#: src/components/ImageColorPicker.tsx:592
+#: src/components/ImageColorPicker.tsx:643
 #: src/components/palette/PaletteGrid.tsx:172
 msgid "Sort"
 msgstr "Ordenar"
 
-#: src/components/ImageColorPicker.tsx:496
+#: src/components/ImageColorPicker.tsx:545
 msgid "Sort by match, from highest to lowest."
 msgstr "Ordenar por correspondência, do maior para o menor."
 
-#: src/components/ImageColorPicker.tsx:501
+#: src/components/ImageColorPicker.tsx:550
 msgid "Sort by the number of colors in the mixture, from fewest to most."
 msgstr "Ordenar pelo número de cores na mistura, do menor para o maior."
 
 #: src/components/color/ColorMatchCard.tsx:127
-#: src/components/color/ReflectanceChartDrawer.tsx:104
-#: src/components/ColorMixer.tsx:250
+#: src/components/color/ReflectanceChartDrawer.tsx:110
+#: src/components/ColorMixer.tsx:243
 msgid "Spectral reflectance curve"
 msgstr "Curva de refletância espectral"
 
@@ -2403,7 +2529,7 @@ msgstr "Velocidade"
 msgid "Square cells"
 msgstr "Células quadradas"
 
-#: src/components/ColorSetChooser.tsx:670
+#: src/components/ColorSetChooser.tsx:671
 msgid "Standard color set"
 msgstr "Conjunto de cores padrão"
 
@@ -2452,9 +2578,9 @@ msgstr "Técnicas artísticas suportadas:"
 msgid "Supported web browsers and operating systems"
 msgstr "Navegadores da Web e sistemas operacionais compatíveis"
 
-#: src/components/color/UnderlayerColorPicker.tsx:58
-#: src/components/color/UnderlayerColorPicker.tsx:64
-#: src/components/color/UnderlayerColorPicker.tsx:130
+#: src/components/color/UnderlayerColorPicker.tsx:57
+#: src/components/color/UnderlayerColorPicker.tsx:63
+#: src/components/color/UnderlayerColorPicker.tsx:124
 msgid "Surface color"
 msgstr "Cor da superfície"
 
@@ -2487,9 +2613,9 @@ msgstr "Toque em 👆 em qualquer lugar da foto para escolher um ponto focal."
 msgid "Taped margin width around the painting area"
 msgstr "Largura da margem com fita ao redor da área de pintura"
 
-#: src/components/color/CompareMixtureDrawer.tsx:144
-#: src/components/ImageColorPicker.tsx:321
-#: src/components/ImageColorPicker.tsx:333
+#: src/components/color/CompareMixtureDrawer.tsx:209
+#: src/components/ImageColorPicker.tsx:350
+#: src/components/ImageColorPicker.tsx:362
 msgid "Target color"
 msgstr "Cor-alvo"
 
@@ -2513,7 +2639,7 @@ msgstr "O arquivo de dados na nuvem está danificado. Substitua-o pelos dados de
 msgid "The code you entered is incorrect or expired. Check the latest email from ArtistAssistApp and try again, or request a new login code."
 msgstr "O código que você digitou está incorreto ou expirado. Verifique o e-mail mais recente do ArtistAssistApp e tente novamente, ou solicite um novo código de login."
 
-#: src/components/color/UnderlayerColorPicker.tsx:60
+#: src/components/color/UnderlayerColorPicker.tsx:59
 msgid "The color of your paper, canvas, or painting surface."
 msgstr "A cor do seu papel, tela ou superfície de pintura."
 
@@ -2526,19 +2652,19 @@ msgstr "O conjunto de cores não pode ser salvo porque nem todos os campos obrig
 msgid "The color set can't be saved because the color data failed to load."
 msgstr "O conjunto de cores não pode ser salvo porque os dados de cores não foram carregados."
 
-#: src/components/ImageColorPicker.tsx:324
+#: src/components/ImageColorPicker.tsx:353
 msgid "The color to be mixed from your color set. Select a color by clicking a point on the image, or use the color picker popup."
 msgstr "A cor a ser misturada do seu conjunto de cores. Selecione uma cor clicando em um ponto na imagem ou use o pop-up do seletor de cores."
 
-#: src/components/CustomColorBrandCreator.tsx:460
+#: src/components/CustomColorBrandCreator.tsx:638
 msgid "The diameter of the circular area around the cursor, used to calculate the average color of the pixels within the area."
 msgstr "O diâmetro da área circular ao redor do cursor, usado para calcular a cor média dos pixels dentro da área."
 
-#: src/components/color/UnderlayerColorPicker.tsx:105
+#: src/components/color/UnderlayerColorPicker.tsx:99
 msgid "The dried layer you want to glaze over."
 msgstr "A camada seca sobre a qual você quer aplicar a veladura."
 
-#: src/components/color/UnderlayerColorPicker.tsx:103
+#: src/components/color/UnderlayerColorPicker.tsx:97
 msgid "The existing pastel layer you want to blend over."
 msgstr "A camada de pastel existente sobre a qual você quer esfumar."
 
@@ -2554,23 +2680,23 @@ msgstr "A imagem que você está editando será substituída, e suas edições s
 msgid "The margin is too large"
 msgstr "A margem é muito grande"
 
+#: src/components/color/MixingRatioHelp.tsx:55
+msgid "The numbers follow the colors in order. See how the mix changes when you double one color."
+msgstr "Os números seguem a ordem das cores. Veja como a mistura muda ao dobrar a quantidade de uma das cores."
+
 #: src/components/empty/EmptyPalette.tsx:70
 msgid "There is one common palette and a separate palette for each photo"
 msgstr "Existe uma paleta comum e uma paleta separada para cada foto"
-
-#: src/components/ml-model/OnnxModelSelect.tsx:72
-msgid "Thick"
-msgstr "Espesso"
 
 #: src/components/Help.tsx:153
 msgid "Third-party notices"
 msgstr "Avisos sobre software de terceiros"
 
-#: src/components/ColorSetChooser.tsx:698
+#: src/components/ColorSetChooser.tsx:699
 msgid "This color brand is available only to paid Patreon members"
 msgstr "Esta marca de cor está disponível apenas para membros pagos do Patreon"
 
-#: src/components/color/PaletteColorMixtureCard.tsx:123
+#: src/components/color/PaletteColorMixtureCard.tsx:126
 msgid "This color was not sampled from a photo."
 msgstr "Esta cor não foi extraída de uma foto."
 
@@ -2626,6 +2752,11 @@ msgstr "Este estilo está disponível apenas para membros pagos do Patreon"
 msgid "This usually happens when you're signed in to a <0>different</0> Patreon account than the one used for your ArtistAssistApp membership."
 msgstr "Isso geralmente acontece quando você está conectado a uma conta do Patreon <0>diferente</0> daquela usada na sua assinatura do ArtistAssistApp."
 
+#: src/components/color/UndertoneEditor.tsx:76
+#: src/components/CustomColorBrandCreator.tsx:661
+msgid "Tint"
+msgstr "Amostra clareada com branco"
+
 #: src/components/auth/AuthFeedbackHandler.tsx:65
 msgid "To fix this:"
 msgstr "Para resolver isso:"
@@ -2642,7 +2773,7 @@ msgstr "Para usar o recurso {tabLabel}, selecione uma foto de referência"
 msgid "To use the {tabLabel} feature, select supported art medium and colors to paint with"
 msgstr "Para usar o recurso {tabLabel}, selecione uma técnica artística suportada e as cores para pintar"
 
-#: src/components/ImageTonalValues.tsx:151
+#: src/components/ImageTonalValues.tsx:162
 #: src/components/messages.ts:33
 msgid "Tonal values"
 msgstr "Valores tonais"
@@ -2745,12 +2876,12 @@ msgstr "Não foi possível carregar o modelo de ampliação"
 msgid "Unable to restore the saved color set"
 msgstr "Não foi possível restaurar o conjunto de cores salvo"
 
-#: src/components/color/UnderlayerColorPicker.tsx:99
-#: src/components/color/UnderlayerColorPicker.tsx:112
+#: src/components/color/UnderlayerColorPicker.tsx:93
+#: src/components/color/UnderlayerColorPicker.tsx:106
 msgid "Underlayer"
 msgstr "Subcamada"
 
-#: src/components/ImageEditor.tsx:325
+#: src/components/ImageEditor.tsx:339
 msgid "Undo"
 msgstr "Desfazer"
 
@@ -2762,7 +2893,7 @@ msgstr "Erro inesperado"
 msgid "Unexpected error: {errorMessage}"
 msgstr "Erro inesperado: {errorMessage}"
 
-#: src/components/ImageColorPicker.tsx:399
+#: src/components/ImageColorPicker.tsx:448
 msgid "Unifying color"
 msgstr "Cor unificadora"
 
@@ -2784,7 +2915,7 @@ msgstr "Alterações não sincronizadas neste dispositivo"
 
 #: src/components/color/ColorMatchCard.tsx:114
 #: src/components/color/ColorSwatchDrawer.tsx:112
-#: src/components/color/PaletteColorMixtureCard.tsx:106
+#: src/components/color/PaletteColorMixtureCard.tsx:109
 #: src/components/palette/PaletteGrid.tsx:214
 msgid "Untitled mixture"
 msgstr "Mistura sem título"
@@ -2818,6 +2949,10 @@ msgstr "Ampliar"
 msgid "Use <0>{fractionText} of full pressure</0>"
 msgstr "Use <0>{fractionText} de pressão total</0>"
 
+#: src/components/color/CompareMixtureDrawer.tsx:386
+msgid "Use a little less water"
+msgstr "Use um pouco menos de água"
+
 #: src/components/color/ConsistencyDescription.tsx:42
 msgid "Use at full strength"
 msgstr "Use com força total"
@@ -2833,6 +2968,14 @@ msgstr "Use pressão total"
 #: src/components/file/FileSelect.tsx:188
 msgid "Use reference photo"
 msgstr "Usar foto de referência"
+
+#: src/components/CustomColorBrandCreator.tsx:188
+msgid "Use the full-strength color as your main swatch. Even one tint can help the app predict mixes more accurately. For better results, add tints made with different amounts of white paint."
+msgstr "Use a cor sem diluir como amostra principal. Uma única amostra com branco já pode ajudar o app a prever misturas com mais precisão. Para obter resultados melhores, adicione amostras clareadas com diferentes quantidades de tinta branca."
+
+#: src/components/CustomColorBrandCreator.tsx:182
+msgid "Use the full-strength color as your main swatch. Even one wash can help the app predict mixes more accurately. For better results, add washes made with different amounts of water on white paper."
+msgstr "Use a cor sem diluir como amostra principal. Uma única aguada já pode ajudar o app a prever misturas com mais precisão. Para obter resultados melhores, adicione aguadas feitas com diferentes quantidades de água sobre papel branco."
 
 #: src/components/Help.tsx:182
 msgid "Use WebGPU"
@@ -2871,6 +3014,11 @@ msgstr "Aguarde até que os dados de cores terminem de carregar."
 msgid "Warm — Algorithmic estimate; artistic perception may vary."
 msgstr "Quente — estimativa algorítmica; a percepção artística pode variar."
 
+#: src/components/color/UndertoneEditor.tsx:76
+#: src/components/CustomColorBrandCreator.tsx:659
+msgid "Wash"
+msgstr "Aguada"
+
 #: src/components/messages.ts:74
 msgid "Water-based Markers"
 msgstr "Marcadores à base de água"
@@ -2878,10 +3026,6 @@ msgstr "Marcadores à base de água"
 #: src/components/ImageStyleTransfer.tsx:80
 msgid "Watercolor"
 msgstr "Aquarela"
-
-#: src/components/color/ConsistencyDescription.tsx:116
-msgid "Watercolor can be diluted with water to make it more transparent"
-msgstr "A aquarela pode ser diluída em água para torná-la mais transparente"
 
 #: src/components/messages.ts:64
 msgid "Watercolor Paint"
@@ -2903,38 +3047,51 @@ msgstr "Não conseguimos encontrar uma assinatura do ArtistAssistApp no Patreon 
 msgid "We couldn't verify your session. Please sign in again to continue using ArtistAssistApp."
 msgstr "Não conseguimos verificar sua sessão. Por favor, faça login novamente para continuar usando o ArtistAssistApp."
 
-#: src/components/ColorSetChooser.tsx:729
+#: src/components/color/MixingRatioHelp.tsx:83
+msgid "What mixing ratios mean"
+msgstr "O que significam as proporções de mistura"
+
+#: src/components/ColorSetChooser.tsx:731
 msgid "When selecting more than {maxColorsFor2} colors in total, mixtures of two colors are not used."
 msgstr "Ao selecionar mais de {maxColorsFor2} cores no total, as misturas de duas cores não são usadas."
 
-#: src/components/ColorSetChooser.tsx:737
+#: src/components/ColorSetChooser.tsx:739
 msgid "When selecting more than {maxColorsFor3} colors in total, mixtures of three colors are not used."
 msgstr "Ao selecionar mais de {maxColorsFor3} cores no total, as misturas de três cores não são usadas."
 
-#: src/components/image-editor/AdjustColorsEditorControls.tsx:234
-#: src/components/image-editor/ExpandEditorControls.tsx:237
-#: src/components/image-editor/RemoveBackgroundEditorControls.tsx:106
+#: src/components/color/WhitePointPicker.tsx:52
+#: src/components/image-editor/ExpandEditorControls.tsx:242
+#: src/components/image-editor/RemoveBackgroundEditorControls.tsx:109
 msgid "White"
 msgstr "Branco"
 
-#: src/components/image-editor/AdjustColorsEditorControls.tsx:175
-#: src/components/ImageTonalValues.tsx:187
+#: src/components/image-editor/AdjustColorsEditorControls.tsx:205
+#: src/components/ImageTonalValues.tsx:198
 msgid "White balance"
 msgstr "Balanço de branco"
 
-#: src/components/messages.ts:80
+#: src/components/CustomColorBrandCreator.tsx:613
+msgid "White balance applies to new samples from this photo"
+msgstr "O balanço de branco se aplica a novas amostras desta foto"
+
+#: src/components/color/UnderlayerColorPicker.tsx:70
 msgid "White paper or canvas"
 msgstr "Papel branco ou tela"
 
-#: src/components/color/CompareMixtureDrawer.tsx:224
-#: src/components/image-editor/AdjustColorsEditorControls.tsx:226
-#: src/components/image-editor/AdjustColorsEditorControls.tsx:232
+#: src/components/color/CompareMixtureDrawer.tsx:296
+#: src/components/color/WhitePointPicker.tsx:45
+#: src/components/CustomColorBrandCreator.tsx:611
+#: src/components/image-editor/AdjustColorsEditorControls.tsx:253
 msgid "White point"
 msgstr "Ponto branco"
 
 #: src/components/print/PrintImageDrawer.tsx:232
 msgid "Width"
 msgstr "Largura"
+
+#: src/components/color/MixingRatioHelp.tsx:115
+msgid "Yellow"
+msgstr "Amarelo"
 
 #: src/components/ImageChooser.tsx:92
 msgid "You already have many photos saved. Delete the oldest one to free up space? The new photo will still be added."
@@ -2956,11 +3113,11 @@ msgstr "Você pode continuar trabalhando nesta aba do navegador ou voltar para o
 msgid "You're logged in"
 msgstr "Você está logado"
 
-#: src/components/ColorSetChooser.tsx:646
+#: src/components/ColorSetChooser.tsx:647
 msgid "You've selected color brands that are available to paid Patreon members only"
 msgstr "Você selecionou marcas de cores que estão disponíveis apenas para membros pagos do Patreon"
 
-#: src/components/ColorSetChooser.tsx:720
+#: src/components/ColorSetChooser.tsx:722
 msgid "You've selected color brands that are available to paid Patreon members only. Join ArtistAssistApp on Patreon as a paid member or log in with Patreon if you've already joined."
 msgstr "Você selecionou marcas de cores que estão disponíveis apenas para membros pagos do Patreon. Junte-se ao ArtistAssistApp no Patreon como um membro pago ou faça login com o Patreon se você já se inscreveu."
 
@@ -3001,7 +3158,7 @@ msgid "Your image"
 msgstr "Sua imagem"
 
 #: src/components/ImageChooser.tsx:128
-#: src/components/ImageEditor.tsx:312
+#: src/components/ImageEditor.tsx:326
 #: src/components/ImagesCompare.tsx:128
 #: src/components/ImageStyleTransfer.tsx:320
 msgid "Your images are processed on your device and leave it only for cloud storage you connect"
@@ -3011,13 +3168,17 @@ msgstr "Suas imagens são processadas no seu dispositivo e enviadas apenas para 
 msgid "Your login credentials could not be verified. Sign in again."
 msgstr "Suas credenciais de login não puderam ser verificadas. Faça login novamente."
 
-#: src/components/color/CompareMixtureDrawer.tsx:207
+#: src/components/color/CompareMixtureDrawer.tsx:279
 msgid "Your mix"
 msgstr "Sua mistura"
 
-#: src/components/color/CompareMixtureDrawer.tsx:249
-msgid "Your mix is close to the target"
-msgstr "Sua mistura está próxima da cor-alvo"
+#: src/components/color/CompareMixtureDrawer.tsx:351
+msgid "Your mix is a good match. You can use it as is."
+msgstr "Sua mistura corresponde bem. Você pode usá-la como está."
+
+#: src/components/color/CompareMixtureDrawer.tsx:395
+msgid "Your mix is close"
+msgstr "Sua mistura está próxima da cor desejada"
 
 #: src/components/Help.tsx:257
 msgid "Your Patreon membership and the data on this device are not deleted. <0>Cancel your Patreon membership</0> on Patreon itself."

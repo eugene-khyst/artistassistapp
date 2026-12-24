@@ -21,42 +21,24 @@ import {memo, useId} from 'react';
 
 import styles from './ColorSquare.module.css';
 
-interface Props {
-  hexes: string[];
-}
-
-export const GradientRect = memo(function GradientRect({hexes}: Readonly<Props>) {
+export const NotanSquare = memo(function NotanSquare() {
   const {
     token: {fontSizeLG},
   } = theme.useToken();
 
   const id = useId();
 
-  const height: number = fontSizeLG;
-  const width: number = 2 * height;
-  const borderRadius = 4;
-
-  if (hexes.length < 2) {
-    return null;
-  }
-
-  const stops = hexes.map((hex, index) => ({
-    hex,
-    offset: `${((100 * index) / (hexes.length - 1)).toFixed(2)}%`,
-  }));
-
   return (
-    <svg width={width} height={height} className={styles['icon']}>
+    <svg width={fontSizeLG} height={fontSizeLG} className={styles['icon']}>
       <linearGradient id={id}>
-        {stops.map(({hex, offset}) => (
-          <stop key={offset} offset={offset} stopColor={hex} />
-        ))}
+        <stop offset="50%" stopColor="#000" />
+        <stop offset="50%" stopColor="#fff" />
       </linearGradient>
 
       <rect
         width="100%"
         height="100%"
-        rx={borderRadius}
+        rx={4}
         fill={`url(#${id})`}
         strokeWidth={1}
         stroke="#d9d9d9"

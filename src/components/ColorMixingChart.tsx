@@ -39,8 +39,8 @@ import {saveAs} from 'file-saver';
 import * as htmlToImage from 'html-to-image';
 import {Fragment, useRef, useState} from 'react';
 
+import {ColorSquare} from '@/components/color/chip/ColorSquare';
 import {ColorLabel} from '@/components/color/ColorLabel';
-import {ColorSquare} from '@/components/color/ColorSquare';
 import {LoadingIndicator} from '@/components/loading/LoadingIndicator';
 import {COLOR_SORT_LABELS} from '@/components/messages';
 import {columnCountStyle} from '@/components/utils';
@@ -239,7 +239,11 @@ export function ColorMixingChart() {
                     showBrandName
                   />
                 </span>
-                <ColorSquare hex={rgbToHex(...color.rgb)} size="large" />
+                <ColorSquare
+                  hex={rgbToHex(...color.rgb)}
+                  size="large"
+                  undertones={color.undertones}
+                />
               </div>
             ))}
             {/* Data rows */}
@@ -256,7 +260,11 @@ export function ColorMixingChart() {
                       showOpacity={screens.md}
                       showBrandName
                     />
-                    <ColorSquare hex={rgbToHex(...color.rgb)} size="large" />
+                    <ColorSquare
+                      hex={rgbToHex(...color.rgb)}
+                      size="large"
+                      undertones={color.undertones}
+                    />
                   </div>
                   {colorMixtures.map(({layerRgb, key}) => (
                     <ColorSquare key={key} hex={rgbToHex(...layerRgb)} size="large" />

@@ -29,7 +29,6 @@ import type {AggregationColor} from 'antd/es/color-picker/color';
 import {useCallback, useMemo} from 'react';
 
 import {ColorPicker} from '@/components/color/ColorPicker';
-import {COLOR_PICKER_PRESET_LABELS} from '@/components/messages';
 import {useAppStore} from '@/stores/app-store';
 
 interface Props {
@@ -62,18 +61,13 @@ export function UnderlayerColorPicker({
       >
         <ColorPicker
           title={t`Surface color`}
-          presets={[
-            {
-              label: t(COLOR_PICKER_PRESET_LABELS.PAPER_WHITE),
-              colors: [PAPER_WHITE_HEX],
-            },
-          ]}
-          showText={false}
-          disabledAlpha
           value={surfaceHex}
           onChangeComplete={(color: AggregationColor) => {
             void setSurfaceHex(color.toHexString());
           }}
+          showText={false}
+          disabledAlpha
+          presets={[{label: <Trans>White paper or canvas</Trans>, colors: [PAPER_WHITE_HEX]}]}
           classNames={{popup: {root: 'color-picker-high-z-index'}}}
         />
       </Form.Item>

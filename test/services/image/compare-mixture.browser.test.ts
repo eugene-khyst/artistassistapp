@@ -61,6 +61,44 @@ describe('mixture photo comparison', () => {
     });
   });
 
+  it('withholds a mixture on a photo of blank paper until a sample is placed', () => {
+    const {canvas, target} = photo();
+    const context = canvas.getContext('2d')!;
+    context.fillStyle = '#eee';
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    const regions = findMixtureRegions(canvas, target);
+    expect(regions[0]).not.toBeNull();
+    expect(regions[1]).toBeNull();
+    expect(sampleMixturePhoto(canvas, regions)).toMatchObject({
+      mixture: null,
+      problem: MixturePhotoProblem.MissingRegions,
+    });
+  });
+
+  it('ignores transparent areas in both automatic and manual samples', () => {
+    const {canvas, target, reference} = photo();
+    const context = canvas.getContext('2d')!;
+    context.clearRect(160, 0, 80, 160);
+    const paper = Rectangle.fromTopLeft(Vector.ZERO, 32, 32);
+    const empty = Rectangle.fromTopLeft(new Vector(160, 0), 32, 32);
+    const mixed = Rectangle.fromTopLeft(new Vector(224, 0), 32, 32);
+    const detected = findMixtureRegions(canvas, target);
+    const automatic = sampleMixturePhoto(canvas, detected);
+    expect(automatic.reference).toEqual(reference);
+    expect(automatic.problem).toBeNull();
+    expect(sampleMixturePhoto(canvas, [paper, mixed])).toEqual(automatic);
+    for (const regions of [
+      [paper, empty],
+      [empty, paper],
+    ] as const) {
+      expect(sampleMixturePhoto(canvas, regions)).toEqual({
+        reference: null,
+        mixture: null,
+        problem: MixturePhotoProblem.MissingRegions,
+      });
+    }
+  });
+
   it('infers white and mixture regardless of rectangle order', () => {
     const {canvas} = photo();
     const white = Rectangle.fromTopLeft(Vector.ZERO, 100, 100);
@@ -88,14 +126,14 @@ describe('mixture photo comparison', () => {
     expect(full[2]).toBeLessThan(left[2]);
   });
 
-  it('withholds recommendations for overlapping areas or clipped reference paper', () => {
+  it('withholds recommendations for overlapping areas or a dark reference', () => {
     const {canvas} = photo();
     const reference = Rectangle.fromTopLeft(Vector.ZERO, 100, 100);
     expect(sampleMixturePhoto(canvas, [reference, reference]).problem).toBe(
       MixturePhotoProblem.OverlappingRegions
     );
-    canvas.getContext('2d')!.fillStyle = '#fff';
-    canvas.getContext('2d')!.fillRect(0, 0, 160, 160);
+    canvas.getContext('2d')!.fillStyle = '#111';
+    canvas.getContext('2d')!.fillRect(0, 0, 320, 160);
     const result = sampleMixturePhoto(canvas, [
       reference,
       Rectangle.fromTopLeft(new Vector(180, 0), 100, 100),
@@ -104,15 +142,19 @@ describe('mixture photo comparison', () => {
     expect(result.mixture).toBeNull();
   });
 
-  it('rejects white paper with glare on part of the selected area', () => {
+  it('samples the detected pure white paper and saturated red paint without swapping them', () => {
     const {canvas} = photo();
-    const reference = Rectangle.fromTopLeft(Vector.ZERO, 100, 100);
-    const mix = Rectangle.fromTopLeft(new Vector(180, 0), 100, 100);
-    expect(sampleMixturePhoto(canvas, [reference, mix]).problem).toBeNull();
-    canvas.getContext('2d')!.fillStyle = '#fff';
-    canvas.getContext('2d')!.fillRect(0, 0, 100, 10);
-    expect(sampleMixturePhoto(canvas, [reference, mix]).problem).toBe(
-      MixturePhotoProblem.InvalidReference
-    );
+    const context = canvas.getContext('2d')!;
+    context.fillStyle = '#fff';
+    context.fillRect(0, 0, 160, 160);
+    context.fillStyle = '#ff2010';
+    context.fillRect(160, 0, 160, 160);
+    const regions = findMixtureRegions(canvas, [255, 32, 16]);
+    expect(regions[0]!.bottomRight.x).toBeLessThanOrEqual(160);
+    expect(regions[1]!.topLeft.x).toBeGreaterThanOrEqual(160);
+    expect(sampleMixturePhoto(canvas, regions)).toMatchObject({
+      reference: [255, 255, 255],
+      problem: null,
+    });
   });
 });

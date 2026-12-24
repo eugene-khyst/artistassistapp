@@ -30,8 +30,8 @@ import {Trans, useLingui} from '@lingui/react/macro';
 import {Drawer, Empty, Flex, Tag, Typography} from 'antd';
 import {useMemo} from 'react';
 
+import {ColorSquare} from '@/components/color/chip/ColorSquare';
 import {ColorLabel} from '@/components/color/ColorLabel';
-import {ColorSquare} from '@/components/color/ColorSquare';
 import {TONAL_VALUE_LABELS} from '@/components/messages';
 import {TonalValueFilter} from '@/components/tonal-value/TonalValueFilter';
 import {useColorBrands} from '@/hooks/useColorBrands';
@@ -118,9 +118,9 @@ export function PaletteColorsDrawer({colorType, colorMixtures, open, onClose}: R
             <Typography.Text strong>
               <Trans>Unknown brand</Trans>
             </Typography.Text>
-            {unknown.map(({brand, id, name, rgb}) => (
+            {unknown.map(({brand, id, name, rgb, undertones}) => (
               <Flex key={`${brand}-${id}`} gap="small" align="center">
-                <ColorSquare hex={rgbToHex(...rgb)} />
+                <ColorSquare hex={rgbToHex(...rgb)} undertones={undertones} />
                 <Typography.Text>{name}</Typography.Text>
               </Flex>
             ))}

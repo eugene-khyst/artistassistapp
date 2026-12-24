@@ -17,8 +17,8 @@
  */
 
 import {clamp} from '@eugene-khyst/artistassistapp-color-mixer';
-import {getSwatchCellSize} from '@eugene-khyst/artistassistapp-image-processing/color/swatch-color';
-import {Rectangle, Vector} from '@eugene-khyst/artistassistapp-image-processing/math/geometry';
+import {getSwatchCellSize} from '@eugene-khyst/artistassistapp-image-processing/color/swatch-regions';
+import {Rectangle, type Vector} from '@eugene-khyst/artistassistapp-image-processing/math/geometry';
 import type {DrawImageSource} from '@eugene-khyst/artistassistapp-image-processing/utils/graphics';
 
 import {
@@ -41,6 +41,8 @@ interface ImageComparisonModeProps {
 export class ImageComparisonMode extends BaseCanvasMode {
   private regions: [Rectangle | null, Rectangle | null] = [null, null];
 
+  private placed: [boolean, boolean] = [false, false];
+
   constructor(private readonly props: ImageComparisonModeProps) {
     super();
   }
@@ -48,6 +50,7 @@ export class ImageComparisonMode extends BaseCanvasMode {
   onImagesLoaded(): void {
     const image = this.context?.getImages()[this.context.getImageIndex()];
     const detected = image ? this.props.getInitialRegions?.(image) : undefined;
+    this.placed = [!!detected?.[0], !!detected?.[1]];
     this.regions = image
       ? [detected?.[0] ?? this.centeredRegion(0), detected?.[1] ?? this.centeredRegion(1)]
       : [null, null];
@@ -58,9 +61,9 @@ export class ImageComparisonMode extends BaseCanvasMode {
     const dimension = this.imageDimension();
     const size = getSwatchCellSize(dimension);
     const left = dimension.center.x - (index === 0 ? size : 0);
-    return Rectangle.fromTopLeft(
-      new Vector(clamp(left, 0, dimension.width - size), (dimension.height - size) / 2),
-      size,
+    return Rectangle.square(
+      clamp(left, 0, dimension.width - size),
+      (dimension.height - size) / 2,
       size
     );
   }
@@ -70,7 +73,10 @@ export class ImageComparisonMode extends BaseCanvasMode {
   }
 
   private emitChange(): void {
-    this.props.onChange(this.getRegions());
+    this.props.onChange([
+      this.placed[0] ? this.regions[0] : null,
+      this.placed[1] ? this.regions[1] : null,
+    ]);
   }
 
   private regionIndexAt(point: Vector): 0 | 1 | undefined {
@@ -101,18 +107,19 @@ export class ImageComparisonMode extends BaseCanvasMode {
       move: pointer => {
         const delta = pointer.imagePoint.subtract(start.imagePoint);
         const {width, height} = this.imageDimension();
-        this.regions[index] = Rectangle.fromTopLeft(
-          new Vector(
-            clamp(initial.topLeft.x + delta.x, 0, width - initial.width),
-            clamp(initial.topLeft.y + delta.y, 0, height - initial.height)
-          ),
-          initial.width,
-          initial.height
+        this.regions[index] = Rectangle.square(
+          clamp(initial.topLeft.x + delta.x, 0, width - initial.width),
+          clamp(initial.topLeft.y + delta.y, 0, height - initial.height),
+          initial.width
         );
         this.context?.requestRedraw();
       },
       end: () => {
+        const {x, y} = this.regions[index]!.topLeft;
+        if (x === initial.topLeft.x && y === initial.topLeft.y) return;
+        this.placed[index] = true;
         this.emitChange();
+        this.context?.requestRedraw();
       },
       cancel: () => {
         this.regions[index] = initial;
@@ -124,10 +131,11 @@ export class ImageComparisonMode extends BaseCanvasMode {
   onImageDrawn(ctx: ImageCanvasRenderingContext): void {
     this.inImageCoordinates(ctx, () => {
       const zoom = this.context?.getZoom() ?? 1;
-      for (const rectangle of this.regions) {
+      for (const [index, rectangle] of this.regions.entries()) {
         if (!rectangle) {
           continue;
         }
+        ctx.setLineDash(this.placed[index] ? [] : [5 / zoom, 3 / zoom]);
         const {x, y} = rectangle.topLeft;
         ctx.strokeStyle = '#fff';
         ctx.lineWidth = 3 / zoom;

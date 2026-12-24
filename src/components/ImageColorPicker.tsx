@@ -17,6 +17,7 @@
  */
 
 import {
+  CheckOutlined,
   CloseCircleOutlined,
   DownOutlined,
   SortAscendingOutlined,
@@ -26,6 +27,7 @@ import {
   COLOR_MIXING,
   type ColorMixture,
   colorSetToBrandColorCounts,
+  deltaEOKr2ToMatchScore,
   hexToRgb,
   isPastel,
   Layering,
@@ -87,6 +89,20 @@ interface SortOption {
 
 const SAMPLE_DIAMETER_SLIDER_MARKS: SliderMarks = Object.fromEntries(
   [1, 10, 20, 30, 40, 50].map((i: number) => [i, i])
+);
+
+const DEFAULT_COLOR_MATCH_THRESHOLD = 0.08;
+const MIN_COLOR_MATCH_THRESHOLD = 0.02;
+const MAX_COLOR_MATCH_THRESHOLD = 0.1;
+
+function formatSimilarity(threshold: number): string {
+  return `${deltaEOKr2ToMatchScore(threshold).toFixed(0)}%`;
+}
+
+const COLOR_MATCH_THRESHOLD_SLIDER_MARKS: SliderMarks = Object.fromEntries(
+  [MIN_COLOR_MATCH_THRESHOLD, 0.04, 0.06, 0.08, MAX_COLOR_MATCH_THRESHOLD].map(
+    (threshold: number) => [threshold, formatSimilarity(threshold)]
+  )
 );
 
 export function ImageColorPicker() {
@@ -161,6 +177,9 @@ export function ImageColorPicker() {
   const [sampleDiameter, setSampleDiameter] = useState<number>(
     () => useAppStore.getState().appSettings.colorPickerDiameter ?? 10
   );
+  const [colorMatchThreshold, setColorMatchThreshold] = useState<number>(
+    DEFAULT_COLOR_MATCH_THRESHOLD
+  );
   const [isExpandedControls, setIsExpandedControls] = useState(false);
   const [reflectanceChartColorMixture, setReflectanceChartColorMixture] = useState<ColorMixture>();
   const [isOpenReflectanceChart, setIsOpenReflectanceChart] = useState<boolean>(false);
@@ -173,6 +192,8 @@ export function ImageColorPicker() {
     isBuildPaletteLoading ||
     isColorMatchImageLoading ||
     isColorMatchesLoading;
+
+  const isHighlighting = !!colorMatchImage;
 
   const isCancelable: boolean = isPosterizedImageLoading || isBuildPaletteLoading;
 
@@ -247,9 +268,17 @@ export function ImageColorPicker() {
     setColorMatchImage(null);
   };
 
-  const handleColorMatchImageClick = () => {
+  const highlightMatchingAreas = (threshold: number) => {
     if (targetColorHex) {
-      setColorMatchImage(colorMatchImage ? null : hexToRgb(targetColorHex));
+      setColorMatchImage({color: hexToRgb(targetColorHex), threshold});
+    }
+  };
+
+  const handleHighlightClick = () => {
+    if (isHighlighting) {
+      setColorMatchImage(null);
+    } else {
+      highlightMatchingAreas(colorMatchThreshold);
     }
   };
 
@@ -311,7 +340,7 @@ export function ImageColorPicker() {
         min={MIN_COLOR_PICKER_DIAMETER}
         max={50}
         marks={SAMPLE_DIAMETER_SLIDER_MARKS}
-        className={styles['diameterSlider']}
+        className="u-slider-compact"
       />
     </Form.Item>
   );
@@ -336,24 +365,44 @@ export function ImageColorPicker() {
           showText={false}
           disabledAlpha
         />
-        <Dropdown
-          trigger={['click']}
-          menu={{
-            items: [
-              {
-                key: 'color-match',
-                label: <Trans>Show matching areas</Trans>,
-                title: t`Show areas on the photo that match this color.`,
-                onClick: handleColorMatchImageClick,
-                disabled: !targetColorHex,
-              },
-            ],
-            selectedKeys: colorMatchImage ? ['color-match'] : undefined,
-          }}
+        <Button
+          icon={isHighlighting && <CheckOutlined />}
+          type={isHighlighting ? 'primary' : 'default'}
+          title={t`Show areas on the photo that match this color.`}
+          disabled={!originalImage || !targetColorHex}
+          onClick={handleHighlightClick}
         >
-          <Button icon={<DownOutlined />} aria-label={t`More actions`} />
-        </Dropdown>
+          {isHighlighting ? <Trans>Done</Trans> : <Trans>Highlight</Trans>}
+        </Button>
       </Space.Compact>
+    </Form.Item>
+  );
+
+  const similaritySlider = (
+    <Form.Item
+      label={<Trans>Similarity</Trans>}
+      labelCol={{className: 'u-pb-0'}}
+      tooltip={
+        <Trans>
+          How closely an area must match the target color to be highlighted. Lower values highlight
+          more areas.
+        </Trans>
+      }
+      className="u-mb-0 u-w-100"
+    >
+      <Slider
+        reverse
+        included={false}
+        value={colorMatchThreshold}
+        onChange={setColorMatchThreshold}
+        onChangeComplete={highlightMatchingAreas}
+        min={MIN_COLOR_MATCH_THRESHOLD}
+        max={MAX_COLOR_MATCH_THRESHOLD}
+        step={0.01}
+        marks={COLOR_MATCH_THRESHOLD_SLIDER_MARKS}
+        tooltip={{formatter: threshold => formatSimilarity(threshold!)}}
+        className="u-slider-compact"
+      />
     </Form.Item>
   );
 
@@ -524,6 +573,7 @@ export function ImageColorPicker() {
                   <>
                     {diameterSlider}
                     {targetColorPicker}
+                    {isHighlighting && similaritySlider}
                     <Space size="middle">
                       {underlayerColorPicker}
                       {layering !== Layering.None && glazingCheckbox}
@@ -547,6 +597,7 @@ export function ImageColorPicker() {
                       >
                         {isExpandedControls ? <Trans>Less</Trans> : <Trans>More</Trans>}
                       </Button>
+                      {isHighlighting && similaritySlider}
                     </Flex>
                     <div
                       className={clsx(

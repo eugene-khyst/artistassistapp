@@ -17,10 +17,11 @@
  */
 
 import {
+  type Color,
+  Colorant,
   type ColorMixture,
   type ColorMixturePart,
   hexToRgb,
-  Reflectance,
   type RgbTuple,
 } from '@eugene-khyst/artistassistapp-color-mixer';
 import {Trans, useLingui} from '@lingui/react/macro';
@@ -70,15 +71,20 @@ export function ReflectanceChartDrawer({
       const {layerRgb, layerRho, parts, white, underlayerRgb} = colorMixture;
       reflectanceChart.addReflectance(layerRho, layerRgb, 3);
       if (chartMode === 'mixture') {
-        parts.forEach(({color: {rho, rgb}}: ColorMixturePart) => {
-          reflectanceChart.addReflectance(rho, rgb);
+        // The curve that mixes, in its own color: for a color with undertones, the masstone.
+        const addColor = (color: Color) => {
+          const colorant = Colorant.fromColor(color);
+          reflectanceChart.addReflectance(colorant.toRho(), colorant.toRgbTuple());
+        };
+        parts.forEach(({color}: ColorMixturePart) => {
+          addColor(color);
         });
         if (white) {
-          reflectanceChart.addReflectance(white.rho, white.rgb);
+          addColor(white);
         }
         if (underlayerRgb) {
           reflectanceChart.addReflectance(
-            Reflectance.fromRgb(...underlayerRgb).toArray(),
+            Colorant.fromRgb(...underlayerRgb).toRho(),
             underlayerRgb
           );
         }
@@ -86,7 +92,7 @@ export function ReflectanceChartDrawer({
     }
     if (targetColorHex && chartMode === 'similarity') {
       const rgb: RgbTuple = hexToRgb(targetColorHex);
-      reflectanceChart.addReflectance(Reflectance.fromRgb(...rgb).toArray(), rgb);
+      reflectanceChart.addReflectance(Colorant.fromRgb(...rgb).toRho(), rgb);
     }
   }, [reflectanceChart, targetColorHex, colorMixture, chartMode]);
 

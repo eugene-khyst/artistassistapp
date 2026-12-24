@@ -1,0 +1,11 @@
+.swatches {
+  grid-column: 2 / -1;
+}
+
+.swatches :global(.ant-form-item-control-input) {
+  min-height: 0 !important;
+}
+
+.actions {
+  margin-top: var(--ant-margin-sm);
+}

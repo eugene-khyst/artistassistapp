@@ -113,21 +113,21 @@ const DESCRIPTIONS: Partial<Record<ColorType, ConsistencyDescriptionConfig>> = {
     fullStrength,
     transparent: {
       labelRender: dilutedInWater,
-      tooltip: defineMessage`Watercolor can be diluted with water to make it more transparent`,
+      tooltip: defineMessage`Dilute watercolor with water to make it more transparent. Read paint and water ratios like mixing ratios, with the paper's white as the second color: 1:3 is paler than 1:1.`,
     },
   },
   [ColorType.OilPaint]: {
     fullStrength,
     transparent: {
       labelRender: layerThickness,
-      tooltip: defineMessage`Mix the paint with a glazing medium, such as linseed oil, to apply a thinner, more transparent layer`,
+      tooltip: defineMessage`Mix the paint with a glazing medium, such as linseed oil, to apply a thinner, more transparent layer. The fraction shows how much color to aim for: 1/2 has more color than 1/4.`,
     },
   },
   [ColorType.AcrylicPaint]: {
     fullStrength,
     transparent: {
       labelRender: layerThickness,
-      tooltip: defineMessage`Mix the paint with an acrylic glazing medium to apply a thinner, more transparent layer`,
+      tooltip: defineMessage`Mix the paint with an acrylic glazing medium to apply a thinner, more transparent layer. The fraction shows how much color to aim for: 1/2 has more color than 1/4.`,
     },
   },
   [ColorType.ColoredPencils]: {

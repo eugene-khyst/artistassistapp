@@ -39,7 +39,7 @@ import {persistChange} from '@/stores/sync/persist-change';
 import {createAbortableOperation} from '@/utils/abortable-operation';
 import {groupBy, maxOf} from '@/utils/array';
 
-import type {ColorMixerSlice} from './color-mixer-slice';
+import type {ColorMixerSlice, SetColorSetOptions} from './color-mixer-slice';
 
 export interface ColorSetSlice {
   colorSets: Map<ColorType, ColorSetDefinition[]>;
@@ -52,7 +52,9 @@ export interface ColorSetSlice {
 
   getLatestColorSet: () => ColorSetDefinition | undefined;
   loadColorSets: () => Promise<void>;
-  activateLatestColorSet: () => Promise<void>;
+  activateLatestColorSet: (
+    options?: Pick<SetColorSetOptions, 'keepPickerSettings'>
+  ) => Promise<void>;
   saveColorSet: (
     colorSet: ColorSetDefinition,
     brands?: Map<number, ColorBrandDefinition>,
@@ -117,7 +119,7 @@ export const createColorSetSlice: StateCreator<
       void get().activateLatestColorSet();
     },
 
-    activateLatestColorSet: async (): Promise<void> => {
+    activateLatestColorSet: async ({keepPickerSettings} = {}): Promise<void> => {
       try {
         await activateColorSetOperation.run(async (signal: AbortSignal) => {
           const latestColorSet = get().getLatestColorSet();
@@ -136,7 +138,7 @@ export const createColorSetSlice: StateCreator<
             }
             colorSet = toColorSet(latestColorSet, brands, colors, auth?.user);
           }
-          await get().setColorSet(colorSet, {setActiveTabKey: false});
+          await get().setColorSet(colorSet, {setActiveTabKey: false, keepPickerSettings});
         });
       } catch (error) {
         if (error instanceof ForceLogoutError) {

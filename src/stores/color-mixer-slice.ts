@@ -17,14 +17,18 @@
  */
 
 import {
+  COLOR_MIXING,
   type ColorId,
   type ColorMatch,
   type ColorSet,
   hexToRgb,
   includesAllColors,
+  includesColorId,
   isColorSetEqual,
+  Layering,
   type RgbTuple,
   type SamplingArea,
+  toColorIds,
 } from '@eugene-khyst/artistassistapp-color-mixer';
 import {Vector} from '@eugene-khyst/artistassistapp-image-processing/math/geometry';
 import {
@@ -61,6 +65,7 @@ interface ColorMixerUpdateOptions {
 
 export interface SetColorSetOptions {
   setActiveTabKey?: boolean;
+  keepPickerSettings?: boolean;
 }
 
 interface SamplingPointWithColorMatch extends SamplingPoint {
@@ -147,12 +152,10 @@ export const createColorMixerSlice: StateCreator<
 
     setColorSet: async (
       colorSet: ColorSet | null,
-      {setActiveTabKey = true} = {}
+      {setActiveTabKey = true, keepPickerSettings = false} = {}
     ): Promise<void> => {
       const {
         selectedImageFile,
-        targetColorHex,
-        samplingArea,
         appSettings: {colorPickerSurfaceHex},
       } = get();
       if (colorSet && setActiveTabKey) {
@@ -160,7 +163,13 @@ export const createColorMixerSlice: StateCreator<
         await get().setActiveTabKey(activeTabKey, {skipUnsavedChangesCheck: true});
       }
       get().abortBuildPalette();
-      const {colorSet: prevColorSet, colorMixingChartSet, limitedColorSet} = get();
+      const {
+        colorSet: prevColorSet,
+        colorMixingChartSet,
+        limitedColorSet,
+        targetColorHex,
+        samplingArea,
+      } = get();
       if (!isColorSetEqual(prevColorSet, colorSet)) {
         // Derived colors stay valid while the new color set still contains them.
         if (!includesAllColors(colorSet, colorMixingChartSet)) {
@@ -170,24 +179,40 @@ export const createColorMixerSlice: StateCreator<
           get().clearLimitedPalette();
         }
       }
+      const supportsLayering = !!colorSet && COLOR_MIXING[colorSet.type].layering !== Layering.None;
+      const supportsMixing = !!colorSet && COLOR_MIXING[colorSet.type].mixing;
+      const underlayerHex = keepPickerSettings && supportsLayering ? get().underlayerHex : null;
+      const candidateMotherColorId =
+        keepPickerSettings && supportsMixing ? get().motherColorId : null;
+      const motherColorId = includesColorId(
+        toColorIds(colorSet?.colors),
+        candidateMotherColorId ?? undefined
+      )
+        ? candidateMotherColorId
+        : null;
       set({
         isColorMixerLoading: true,
         colorSet,
-        underlayerHex: null,
-        motherColorId: null,
+        underlayerHex,
+        motherColorId,
         colorMatches: [],
       });
       try {
         await colorMixer.setColorSet({
           colorSet,
           surfaceRgb: hexToRgb(colorPickerSurfaceHex),
+          underlayerRgb: underlayerHex ? hexToRgb(underlayerHex) : undefined,
         });
       } finally {
         set({
           isColorMixerLoading: false,
         });
       }
-      await get().setTargetColor(targetColorHex, samplingArea);
+      const isSameTarget =
+        get().targetColorHex === targetColorHex && get().samplingArea === samplingArea;
+      if (isSameTarget) {
+        await get().setTargetColor(targetColorHex, samplingArea);
+      }
     },
 
     setUnderlayer: async (underlayerHex: string | null): Promise<void> => {

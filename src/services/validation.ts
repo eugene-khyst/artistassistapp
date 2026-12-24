@@ -16,7 +16,12 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-import {ColorOpacity, ColorType, ColorWarmth} from '@eugene-khyst/artistassistapp-color-mixer';
+import {
+  ColorOpacity,
+  ColorType,
+  ColorWarmth,
+  RHO_SIZE,
+} from '@eugene-khyst/artistassistapp-color-mixer';
 import * as v from 'valibot';
 
 import type {CloudState, CustomColorBrandJson} from '@/services/cloud/types';
@@ -25,17 +30,18 @@ const RgbTupleSchema = v.tuple([v.number(), v.number(), v.number()]);
 
 const FractionSchema = v.tuple([v.number(), v.number()]);
 
-const ColorDefinitionSchema = v.object({
+const HexSchema = v.pipe(v.string(), v.regex(/^#?[a-f\d]{3}(?:[a-f\d]{3})?$/i));
+const UndertonesSchema = v.optional(v.array(HexSchema));
+
+const CloudCustomColorSchema = v.object({
   id: v.number(),
   name: v.string(),
-  hex: v.string(),
-  rho: v.array(v.number()),
+  hex: HexSchema,
+  undertones: UndertonesSchema,
   // Any number passes: toColorSet falls back to the default, and legacy cloud hashes stay unchanged.
   opacity: v.optional(v.number()),
   warmth: v.optional(v.number()),
 });
-
-const CloudCustomColorSchema = v.omit(ColorDefinitionSchema, ['rho']);
 
 const CloudCustomColorBrandSchema = v.object({
   id: v.optional(v.number()),
@@ -68,15 +74,34 @@ const ImageMetadataSchema = v.object({
   ),
 });
 
-const ColorSchema = v.object({
-  brand: v.number(),
-  id: v.number(),
-  name: v.string(),
-  rgb: RgbTupleSchema,
-  rho: v.array(v.number()),
-  opacity: v.optional(v.enum(ColorOpacity)),
-  warmth: v.optional(v.enum(ColorWarmth)),
-});
+const ReflectanceSchema = v.pipe(v.array(v.pipe(v.number(), v.finite())), v.length(RHO_SIZE));
+
+const AbsorptionSchema = v.pipe(
+  ReflectanceSchema,
+  v.everyItem((value: number) => value >= 0)
+);
+
+const ScatteringSchema = v.pipe(
+  ReflectanceSchema,
+  v.everyItem((value: number) => value > 0)
+);
+
+const ColorSchema = v.pipe(
+  v.object({
+    brand: v.number(),
+    id: v.number(),
+    name: v.string(),
+    rgb: RgbTupleSchema,
+    rho: ReflectanceSchema,
+    k: v.optional(AbsorptionSchema),
+    s: v.optional(ScatteringSchema),
+    undertones: UndertonesSchema,
+    opacity: v.optional(v.enum(ColorOpacity)),
+    warmth: v.optional(v.enum(ColorWarmth)),
+    isWhite: v.optional(v.boolean()),
+  }),
+  v.check(({k, s}) => !!k === !!s)
+);
 
 const ColorMixtureSchema = v.object({
   id: v.optional(v.number()),
@@ -96,7 +121,7 @@ const ColorMixtureSchema = v.object({
   consistency: FractionSchema,
   underlayerRgb: v.optional(v.nullable(RgbTupleSchema)),
   layerRgb: RgbTupleSchema,
-  layerRho: v.array(v.number()),
+  layerRho: ReflectanceSchema,
   imageFileDigest: v.optional(v.nullable(v.string())),
   samplingArea: v.optional(
     v.nullable(

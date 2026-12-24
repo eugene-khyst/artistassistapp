@@ -101,17 +101,12 @@ export function RemoveBackgroundEditorControls() {
         <Space.Compact>
           <ColorPicker
             title={t`Background`}
-            presets={[
-              {
-                label: <Trans>White</Trans>,
-                colors: [WHITE_HEX],
-              },
-            ]}
-            disabledAlpha
             value={removeBackgroundColor ?? undefined}
             onChangeComplete={(color: AggregationColor) => {
               setRemoveBackgroundColor(color.toHexString());
             }}
+            disabledAlpha
+            presets={[{label: <Trans>White</Trans>, colors: [WHITE_HEX]}]}
             classNames={{popup: {root: 'color-picker-high-z-index'}}}
           />
           <Button

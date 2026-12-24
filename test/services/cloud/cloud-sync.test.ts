@@ -16,6 +16,7 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
+import {ColorType, RHO_SIZE} from '@eugene-khyst/artistassistapp-color-mixer';
 import {afterAll, beforeEach, describe, expect, it, vi} from 'vitest';
 
 import {
@@ -273,6 +274,33 @@ describe('repairCloudImage', () => {
 });
 
 describe('cloud sync', () => {
+  it('restores custom washes without changing the cloud state hash', async () => {
+    const state = cloudState();
+    state.customBrands.push({
+      id: 7,
+      type: ColorType.WatercolorPaint,
+      name: 'Paints',
+      colors: [{id: 1, name: 'Blue', hex: '060D29', undertones: ['#a2ccec', '4182B6']}],
+    });
+    const {json, hash} = await serializeAndHashCloudState(state);
+    cloudClient.findAppRoot.mockResolvedValue(folder('root', 'ArtistAssistApp'));
+    cloudClient.findFile.mockResolvedValue(
+      file('state', STATE_FILE_NAME, '2026-02-01T00:00:00.000Z')
+    );
+    cloudClient.findFolder.mockResolvedValue(folder('photos', 'Photos'));
+    cloudClient.listFiles.mockResolvedValue([]);
+    cloudClient.downloadFile.mockResolvedValue(bytes(json));
+
+    expect((await downloadCloudState(USER))?.type).toBe(CloudSyncType.Download);
+    const local = await getLocalState();
+    const color = local.customBrands[0]?.colors?.[0];
+    expect(color?.k).toHaveLength(RHO_SIZE);
+    expect(color?.s).toHaveLength(RHO_SIZE);
+    expect((await serializeAndHashCloudState(createCloudState(local))).hash).toBe(hash);
+    expect((await pushCloudState(USER))?.type).toBe(CloudSyncType.Unchanged);
+    expect(cloudClient.uploadFile).not.toHaveBeenCalled();
+  });
+
   it('uploads photos before committing the state file', async () => {
     const local = await imageFile('local photo');
     await saveNewImageFiles([local.image]);

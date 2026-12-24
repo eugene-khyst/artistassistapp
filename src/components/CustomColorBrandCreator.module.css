@@ -3,10 +3,6 @@
   border-color: var(--ant-color-warning) !important;
 }
 
-.colorIdInput {
-  width: 70px !important;
-}
-
 .previewCanvas {
   width: 100%;
   height: calc(100dvh - var(--app-tab-bar-offset));
@@ -21,7 +17,8 @@
 
 .formGrid {
   width: 100%;
-  padding: 0 var(--ant-padding) var(--ant-padding);
+  margin-inline: 0 !important;
+  padding-bottom: var(--ant-padding);
 }
 
 @media (max-width: 575px) {
@@ -32,5 +29,49 @@
 
   .sidePanel {
     max-height: calc((100dvh - var(--app-tab-bar-offset)) / 2 - var(--ant-margin-xs));
+  }
+}
+
+.colorList {
+  container-type: inline-size;
+}
+
+.hint {
+  margin-bottom: var(--ant-margin-sm) !important;
+}
+
+.colorRow {
+  display: grid;
+  grid-template-columns: auto 70px minmax(0, 1fr) 72px auto;
+  align-items: start;
+  gap: var(--ant-margin-xxs) var(--ant-margin-xs);
+  margin-bottom: var(--ant-margin-sm);
+}
+
+.colorRow > :global(.ant-form-item) {
+  min-width: 0;
+  margin-bottom: 0 !important;
+}
+
+.finishEditing {
+  grid-column: 2 / -1;
+  justify-self: start;
+}
+
+@container (max-width: 380px) {
+  .colorRow {
+    column-gap: var(--ant-margin-xxs);
+    grid-template-columns: auto 52px minmax(0, 1fr) 60px auto;
+  }
+
+  .colorRow :global(.ant-dropdown-trigger) {
+    padding-inline: var(--ant-padding-xxs) !important;
+    gap: var(--ant-margin-xxs) !important;
+  }
+
+  .colorRow :global(.ant-select),
+  .colorRow :global(.ant-input),
+  .colorRow :global(.ant-input-number) {
+    padding-inline: var(--ant-padding-xxs) !important;
   }
 }

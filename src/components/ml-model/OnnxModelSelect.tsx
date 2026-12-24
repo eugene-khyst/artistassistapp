@@ -55,28 +55,28 @@ const OPTIONS: Record<
   }
 > = {
   'informative-drawings': {
-    label: <Trans>Finest</Trans>,
+    label: <Trans>Pencil</Trans>,
     scores: {
       detail: 5,
       speed: 3,
     },
   },
   teed: {
-    label: <Trans>Sharp</Trans>,
+    label: <Trans>Pen</Trans>,
     scores: {
       detail: 4,
       speed: 4,
     },
   },
   dexined: {
-    label: <Trans>Thick</Trans>,
+    label: <Trans>Charcoal</Trans>,
     scores: {
       detail: 4,
       speed: 1,
     },
   },
   [SOBEL_EDGE_DETECTION_MODEL_ID]: {
-    label: <Trans>Instant</Trans>,
+    label: <Trans>Edges</Trans>,
     scores: {
       detail: 3,
       speed: 5,

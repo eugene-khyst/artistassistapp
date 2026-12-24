@@ -32,6 +32,8 @@ import {decryptDataIfNeeded} from '@/services/auth/utils';
 import {getCustomColorBrand, getCustomColorBrandsByType} from '@/services/db/custom-brand-db';
 import {fetchJson} from '@/utils/fetch';
 
+import {prepareCustomColor} from './custom-color';
+
 const COLOR_TYPE_ALIASES: Record<ColorType, string> = {
   [ColorType.WatercolorPaint]: 'watercolor-paint',
   [ColorType.Gouache]: 'gouache',
@@ -51,7 +53,7 @@ const COLOR_TYPE_ALIASES: Record<ColorType, string> = {
 const CUSTOM_COLOR_BRAND_ID_BASE = 100000;
 const CUSTOM_COLOR_BRAND_ALIAS_PREFIX = 'custom:';
 
-function toColorBrandDefinition({
+export function toColorBrandDefinition({
   id = 0,
   name = '',
 }: CustomColorBrandDefinition): ColorBrandDefinition {
@@ -119,7 +121,8 @@ export async function fetchColors(
   signal?: AbortSignal
 ): Promise<ColorDefinition[]> {
   if (isCustomColorBrandAlias(brandAlias)) {
-    return (await getCustomColorBrand(getCustomColorBrandIdFromAlias(brandAlias)))?.colors ?? [];
+    const brand = await getCustomColorBrand(getCustomColorBrandIdFromAlias(brandAlias));
+    return (brand?.colors ?? []).map(color => prepareCustomColor(color, brand?.type ?? type));
   }
   const url = getDataUrl('colors', type, brandAlias);
   const data = await fetchJson<unknown>(url, {

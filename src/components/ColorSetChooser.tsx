@@ -455,9 +455,9 @@ export function ColorSetChooser() {
     setIsShareModalOpen(true);
   };
 
-  const shouldShowMixtureWarnings: boolean = selectedType
-    ? COLOR_MIXING[selectedType].mixing
-    : false;
+  const mixing = !!selectedType && COLOR_MIXING[selectedType].mixing;
+  const showTwoColorWarning = mixing && selectedColorsCount > maxColorsFor2;
+  const showThreeColorWarning = mixing && selectedColorsCount > maxColorsFor3;
 
   return (
     <>
@@ -589,6 +589,7 @@ export function ColorSetChooser() {
         <LoadingIndicator loading={isLoading}>
           <Form
             name="colorSet"
+            className={styles['form']}
             form={form}
             initialValues={formInitialValues}
             onValuesChange={(changedValues, values) => {
@@ -714,35 +715,36 @@ export function ColorSetChooser() {
 
             <Form.Item
               extra={
-                <Space orientation="vertical">
-                  {access === Access.Denied && (
-                    <Typography.Text type="warning">
-                      <Trans>
-                        You&apos;ve selected color brands that are available to paid Patreon members
-                        only. Join ArtistAssistApp on Patreon as a paid member or log in with
-                        Patreon if you&apos;ve already joined.
-                      </Trans>
-                    </Typography.Text>
-                  )}
-                  {shouldShowMixtureWarnings && selectedColorsCount > maxColorsFor2 && (
-                    <Typography.Text type="secondary">
-                      <Trans>
-                        When selecting more than {maxColorsFor2} colors in total, mixtures of two
-                        colors are not used.
-                      </Trans>
-                    </Typography.Text>
-                  )}
-                  {shouldShowMixtureWarnings && selectedColorsCount > maxColorsFor3 && (
-                    <Typography.Text type="secondary">
-                      <Trans>
-                        When selecting more than {maxColorsFor3} colors in total, mixtures of three
-                        colors are not used.
-                      </Trans>
-                    </Typography.Text>
-                  )}
-                </Space>
+                (access === Access.Denied || showTwoColorWarning || showThreeColorWarning) && (
+                  <Space orientation="vertical">
+                    {access === Access.Denied && (
+                      <Typography.Text type="warning">
+                        <Trans>
+                          You&apos;ve selected color brands that are available to paid Patreon
+                          members only. Join ArtistAssistApp on Patreon as a paid member or log in
+                          with Patreon if you&apos;ve already joined.
+                        </Trans>
+                      </Typography.Text>
+                    )}
+                    {showTwoColorWarning && (
+                      <Typography.Text type="secondary">
+                        <Trans>
+                          When selecting more than {maxColorsFor2} colors in total, mixtures of two
+                          colors are not used.
+                        </Trans>
+                      </Typography.Text>
+                    )}
+                    {showThreeColorWarning && (
+                      <Typography.Text type="secondary">
+                        <Trans>
+                          When selecting more than {maxColorsFor3} colors in total, mixtures of
+                          three colors are not used.
+                        </Trans>
+                      </Typography.Text>
+                    )}
+                  </Space>
+                )
               }
-              className="u-mb-0"
             >
               <Flex gap="small" wrap>
                 {access !== Access.Denied ? (

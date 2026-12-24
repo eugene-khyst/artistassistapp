@@ -24,13 +24,18 @@ import {
   Grid,
   Typography,
 } from 'antd';
-import {type PropsWithChildren, useState} from 'react';
+import {type PropsWithChildren, type ReactNode, useState} from 'react';
 
 import styles from './ColorPicker.module.css';
 
-type Props = ColorPickerProps & {title?: string};
+type Props = ColorPickerProps & {title?: string; footer?: ReactNode};
 
-export function ColorPicker({children, title, ...props}: Readonly<PropsWithChildren<Props>>) {
+export function ColorPicker({
+  children,
+  title,
+  footer,
+  ...props
+}: Readonly<PropsWithChildren<Props>>) {
   const screens = Grid.useBreakpoint();
 
   const [internalOpen, setInternalOpen] = useState<boolean>(false);
@@ -52,7 +57,10 @@ export function ColorPicker({children, title, ...props}: Readonly<PropsWithChild
       onOpenChange={handleOpenChange}
       panelRender={panel =>
         screens.md ? (
-          panel
+          <>
+            {panel}
+            {footer}
+          </>
         ) : (
           <div className={styles['mobilePanel']}>
             <div className={styles['mobileHeader']}>
@@ -69,6 +77,7 @@ export function ColorPicker({children, title, ...props}: Readonly<PropsWithChild
               />
             </div>
             {panel}
+            {footer}
           </div>
         )
       }

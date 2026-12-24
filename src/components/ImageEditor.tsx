@@ -30,7 +30,7 @@ import {
   Typography,
 } from 'antd';
 import {saveAs} from 'file-saver';
-import {type ReactNode, useEffect, useMemo, useState} from 'react';
+import {type ReactNode, useCallback, useEffect, useMemo, useState} from 'react';
 
 import {FileSelect} from '@/components/file/FileSelect';
 import {ImageSaveButton} from '@/components/image/ImageSaveButton';
@@ -103,6 +103,7 @@ type ImageEditorModeInstance = ReturnType<typeof imageEditorModeSupplier>;
 
 interface ImageEditorControlsContext {
   imageEditorMode?: ImageEditorModeInstance;
+  isColorPickerEnabled: boolean;
   onColorPickerEnabledChange: (enabled: boolean) => void;
 }
 
@@ -126,9 +127,14 @@ const IMAGE_EDITOR_CONTROLS: Record<
       expandingMode={imageEditorMode?.delegates[ImageEditorModeType.Expand] ?? null}
     />
   ),
-  [ImageEditorKey.AdjustColors]: ({imageEditorMode, onColorPickerEnabledChange}) => (
+  [ImageEditorKey.AdjustColors]: ({
+    imageEditorMode,
+    isColorPickerEnabled,
+    onColorPickerEnabledChange,
+  }) => (
     <AdjustColorsEditorControls
       colorPickerMode={imageEditorMode?.delegates[ImageEditorModeType.ColorPicker] ?? null}
+      isColorPickerEnabled={isColorPickerEnabled}
       onColorPickerEnabledChange={onColorPickerEnabledChange}
     />
   ),
@@ -257,12 +263,20 @@ export function ImageEditor() {
     void resetEditImage();
   };
 
+  const handleColorPickerEnabledChange = useCallback((enabled: boolean) => {
+    if (enabled) {
+      setIsShowingOriginal(false);
+    }
+    setIsColorPickerEnabled(enabled);
+  }, []);
+
   const collapseItems: CollapseProps['items'] = Object.values(ImageEditorKey).map(key => ({
     key,
     label: t(EDIT_IMAGE_LABELS[key]),
     children: IMAGE_EDITOR_CONTROLS[key]({
       imageEditorMode,
-      onColorPickerEnabledChange: setIsColorPickerEnabled,
+      isColorPickerEnabled,
+      onColorPickerEnabledChange: handleColorPickerEnabledChange,
     }),
   }));
 
@@ -345,7 +359,10 @@ export function ImageEditor() {
                 <ImageViewSelector
                   isShowingOriginal={isShowingOriginal}
                   resultLabel={<Trans>Edited</Trans>}
-                  onChange={setIsShowingOriginal}
+                  onChange={original => {
+                    setIsColorPickerEnabled(false);
+                    setIsShowingOriginal(original);
+                  }}
                 />
                 <Collapse
                   accordion

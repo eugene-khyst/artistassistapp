@@ -51,12 +51,14 @@ vi.mock('@/services/db/custom-brand-db', () => ({
 type TestStore = CustomColorBrandSlice &
   Pick<AppSlice, 'saveStoreChangeTokens'> &
   Pick<CloudSlice, 'pushCloudState'> &
-  Pick<ColorSetSlice, 'loadColorSets'>;
+  Pick<ColorSetSlice, 'loadColorSets' | 'activateLatestColorSet' | 'getLatestColorSet'>;
 
 function createTestStore() {
   return createStore<TestStore>()((...args) => ({
     saveStoreChangeTokens: vi.fn(),
     pushCloudState: vi.fn(async () => undefined),
+    getLatestColorSet: vi.fn(),
+    activateLatestColorSet: vi.fn(async () => undefined),
     loadColorSets: vi.fn(async () => undefined),
     ...createCustomColorBrandSlice(...args),
   }));
@@ -71,6 +73,46 @@ afterEach(() => {
   vi.clearAllTimers();
   vi.useRealTimers();
   vi.resetAllMocks();
+});
+
+describe('saving a custom brand', () => {
+  const type = ColorType.WatercolorPaint;
+  const source = {id: 7, type, name: 'Paints', colors: [{id: 1, name: 'Blue', hex: '#060D29'}]};
+  const brandId = 100007;
+
+  it('activates the latest color set again after each save of a brand it uses', async () => {
+    const store = createTestStore();
+    store.setState({getLatestColorSet: () => ({type, brands: [brandId]})});
+
+    await store.getState().saveCustomColorBrand({...source, type: ColorType.OilPaint});
+    await store.getState().saveCustomColorBrand(source);
+
+    const {activateLatestColorSet} = store.getState();
+    expect(activateLatestColorSet).toHaveBeenCalledTimes(2);
+    expect(activateLatestColorSet).toHaveBeenLastCalledWith({keepPickerSettings: true});
+  });
+
+  it('resolves without waiting for the activation', async () => {
+    const store = createTestStore();
+    store.setState({
+      getLatestColorSet: () => ({type, brands: [brandId]}),
+      activateLatestColorSet: vi.fn(() => new Promise<void>(() => undefined)),
+    });
+
+    const saved = await store.getState().saveCustomColorBrand(source);
+
+    expect(saved.id).toBe(source.id);
+    expect(store.getState().activateLatestColorSet).toHaveBeenCalledOnce();
+  });
+
+  it('leaves the active color set alone when it does not use the brand', async () => {
+    const store = createTestStore();
+    store.setState({getLatestColorSet: () => ({type, brands: [brandId]})});
+
+    await store.getState().saveCustomColorBrand({...source, id: 8});
+
+    expect(store.getState().activateLatestColorSet).not.toHaveBeenCalled();
+  });
 });
 
 describe('custom brand export', () => {

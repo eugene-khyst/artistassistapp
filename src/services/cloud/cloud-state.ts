@@ -24,12 +24,6 @@ import {
   compare,
   type CustomColorBrandDefinition,
   type CustomColorBrandSource,
-  evaluateColorWarmth,
-  hasWhiteName,
-  hexToRgb,
-  oklabToOklch,
-  Reflectance,
-  rgbToOklab,
 } from '@eugene-khyst/artistassistapp-color-mixer';
 
 import {
@@ -37,6 +31,7 @@ import {
   type CloudState,
   type CustomColorBrandJson,
 } from '@/services/cloud/types';
+import {toCustomColorDefinition} from '@/services/color/custom-color';
 import type {ImageMetadata} from '@/services/image/image-file';
 import {validateCloudState, validateCustomColorBrandJson} from '@/services/validation';
 import {digestMessage} from '@/utils/digest';
@@ -64,18 +59,7 @@ export const fromCustomColorBrandSource = ({
   ...(id ? {id} : {}),
   type,
   name,
-  colors: colors?.map(({id, name, hex, opacity}) => {
-    const rgb = hexToRgb(hex);
-    return {
-      id,
-      name,
-      hex,
-      rho: [...Reflectance.fromRgb(...rgb).toArray()],
-      opacity,
-      warmth: evaluateColorWarmth(oklabToOklch(...rgbToOklab(...rgb))),
-      isWhite: hasWhiteName(name) || undefined,
-    };
-  }),
+  colors: colors?.map(color => toCustomColorDefinition(color, type)),
 });
 
 export const toCustomColorBrandSource = ({
@@ -87,7 +71,13 @@ export const toCustomColorBrandSource = ({
   id,
   type,
   name,
-  colors: colors?.map(({id, name, hex, opacity}) => ({id, name, hex, opacity})),
+  colors: colors?.map(({id, name, hex, undertones, opacity}) => ({
+    id,
+    name,
+    hex,
+    undertones,
+    opacity,
+  })),
 });
 
 export const createCloudState = ({

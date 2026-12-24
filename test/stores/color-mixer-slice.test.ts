@@ -20,12 +20,13 @@ import {
   type ColorMatch,
   type ColorSet,
   ColorType,
+  hexToRgb,
   type RgbTuple,
 } from '@eugene-khyst/artistassistapp-color-mixer';
 import type {SamplingPoint} from '@eugene-khyst/artistassistapp-image-processing/sampling-point';
 import type * as graphics from '@eugene-khyst/artistassistapp-image-processing/utils/graphics';
 import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest';
-import {createStore} from 'zustand/vanilla';
+import {createStore, type StoreApi} from 'zustand/vanilla';
 
 import {type ColorQuantization} from '@/services/image/color-quantization';
 import {DEFAULT_APP_SETTINGS} from '@/services/settings/types';
@@ -34,6 +35,7 @@ import {createColorMixerSlice} from '@/stores/color-mixer-slice';
 const operations = vi.hoisted(() => ({
   getSamplingPoints: vi.fn(),
   findBestColorMatches: vi.fn(),
+  findColorMatches: vi.fn(),
   resizeImageBitmap: vi.fn(),
   getImageData: vi.fn(),
   setColorSet: vi.fn(),
@@ -44,6 +46,7 @@ const operations = vi.hoisted(() => ({
 vi.mock('@/services/color/worker/color-mixer-worker-manager', () => ({
   colorMixer: {
     findBestColorMatches: operations.findBestColorMatches,
+    findColorMatches: operations.findColorMatches,
     setColorSet: operations.setColorSet,
     setUnderlayer: operations.setUnderlayer,
     setSurface: operations.setSurface,
@@ -365,6 +368,123 @@ describe('auto palette', () => {
 
     expect(saveToPaletteBulk).not.toHaveBeenCalled();
     expect(store.getState().isBuildPaletteLoading).toBe(false);
+  });
+
+  it('keeps the underlayer and a selected unifying color when a paint changes', async () => {
+    const {store} = createTestStore();
+    const color = {brand: 100007, id: 1, name: 'Blue', rgb: hexToRgb('060D29'), rho: []};
+    const colorSet = {type: ColorType.WatercolorPaint, brands: new Map(), colors: [color]};
+    const underlayerHex = '#AABBCC';
+    const motherColorId = [color.brand, color.id];
+    store.setState({
+      underlayerHex,
+      motherColorId,
+      colorSet,
+      colorMixingChartSet: colorSet,
+      limitedColorSet: colorSet,
+    });
+    const updated = {...colorSet, colors: [{...color, undertones: ['4182B6']}]};
+    const options = {setActiveTabKey: false, keepPickerSettings: true};
+    await store.getState().setColorSet(updated, options);
+
+    expect(operations.setColorSet).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        colorSet: updated,
+        underlayerRgb: hexToRgb(underlayerHex),
+      })
+    );
+    expect(store.getState()).toMatchObject({underlayerHex, motherColorId});
+    expect(store.getState().clearColorMixingChart).toHaveBeenCalledOnce();
+    expect(store.getState().clearLimitedPalette).toHaveBeenCalledOnce();
+    await store.getState().setColorSet({...updated, colors: []}, options);
+    expect(store.getState().motherColorId).toBeNull();
+  });
+
+  it('clears the underlayer and unifying color on a normal color set switch', async () => {
+    const {store} = createTestStore();
+    const color = {brand: 100007, id: 1, name: 'Blue', rgb: hexToRgb('060D29'), rho: []};
+    const colorSet = {type: ColorType.WatercolorPaint, brands: new Map(), colors: [color]};
+    store.setState({
+      underlayerHex: '#AABBCC',
+      motherColorId: [color.brand, color.id],
+      colorSet,
+    });
+
+    await store.getState().setColorSet(colorSet, {setActiveTabKey: false});
+
+    expect(store.getState()).toMatchObject({underlayerHex: null, motherColorId: null});
+    expect(operations.setColorSet).toHaveBeenCalledWith(
+      expect.objectContaining({colorSet, underlayerRgb: undefined})
+    );
+  });
+
+  it('clears preserved picker settings when the next medium does not support them', async () => {
+    const {store} = createTestStore();
+    const color = {brand: 100007, id: 1, name: 'Blue', rgb: hexToRgb('060D29'), rho: []};
+    const options = {setActiveTabKey: false, keepPickerSettings: true};
+
+    store.setState({underlayerHex: '#AABBCC', motherColorId: [color.brand, color.id]});
+    await store
+      .getState()
+      .setColorSet({type: ColorType.Gouache, brands: new Map(), colors: [color]}, options);
+    expect(store.getState()).toMatchObject({
+      underlayerHex: null,
+      motherColorId: [color.brand, color.id],
+    });
+
+    store.setState({underlayerHex: '#AABBCC', motherColorId: [color.brand, color.id]});
+    await store
+      .getState()
+      .setColorSet({type: ColorType.DryPastel, brands: new Map(), colors: [color]}, options);
+    expect(store.getState()).toMatchObject({
+      underlayerHex: '#AABBCC',
+      motherColorId: null,
+    });
+
+    await store.getState().setColorSet(null, options);
+    expect(store.getState()).toMatchObject({underlayerHex: null, motherColorId: null});
+  });
+
+  describe('when the mixer finishes rebuilding', () => {
+    const colorSet = {type: ColorType.OilPaint, colors: []} as unknown as ColorSet;
+
+    async function rebuild(duringRebuild: (store: StoreApi<TestStore>) => Promise<void>) {
+      const {store} = createTestStore();
+      store.setState({targetColorHex: '#112233', samplingArea: {x: 1, y: 2, diameter: 3}});
+      let finishRebuild!: () => void;
+      operations.setColorSet.mockReturnValue(
+        new Promise<void>(resolve => {
+          finishRebuild = resolve;
+        })
+      );
+      const rebuilding = store.getState().setColorSet(colorSet, {setActiveTabKey: false});
+      await duringRebuild(store);
+      finishRebuild();
+      await rebuilding;
+      return store.getState();
+    }
+
+    it('finds new matches for the same target color', async () => {
+      const state = await rebuild(async () => undefined);
+
+      expect(operations.findColorMatches).toHaveBeenCalledOnce();
+      expect(state.targetColorHex).toBe('#112233');
+      expect(state.samplingArea).toEqual({x: 1, y: 2, diameter: 3});
+    });
+
+    it('keeps a target color picked during the rebuild and its palette selection', async () => {
+      const samplingArea = {x: 10, y: 20, diameter: 5};
+      const selection: TestStore['selectedPaletteColorMixtures'] = new Map();
+      const state = await rebuild(async store => {
+        await store.getState().setTargetColor('#445566', samplingArea);
+        store.setState({selectedPaletteColorMixtures: selection});
+      });
+
+      expect(state.targetColorHex).toBe('#445566');
+      expect(state.samplingArea).toBe(samplingArea);
+      expect(state.selectedPaletteColorMixtures).toBe(selection);
+      expect(operations.findColorMatches).toHaveBeenCalledOnce();
+    });
   });
 
   it('keeps the limited palette when the same color set is activated again', async () => {

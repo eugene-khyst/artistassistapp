@@ -21,6 +21,7 @@ import {
   COLOR_MIXING,
   type ColorMixture,
   getColorId,
+  isFullStrength,
   isPastel,
   Layering,
   rgbToHex,
@@ -59,7 +60,9 @@ export const PaletteColorMixtureCard = memo(function PaletteColorMixtureCard({
 
   const {type} = colorMixture;
   const {mixing, layering} = COLOR_MIXING[type];
-  const canCompareMix = mixing && (colorMixture.parts.length >= 2 || !!colorMixture.white);
+  const canCompareMix =
+    mixing &&
+    (colorMixture.parts.length >= 2 || !!colorMixture.white || !isFullStrength(colorMixture));
   const pastel: boolean = isPastel(type);
 
   const handleTitleEdited = (value: string) => {

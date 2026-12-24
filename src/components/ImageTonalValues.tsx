@@ -27,8 +27,9 @@ import {type CheckboxOptionType, Flex, Grid, Radio, type RadioChangeEvent} from 
 import {clsx} from 'clsx';
 import {useEffect, useState} from 'react';
 
-import {ColorSquare} from '@/components/color/ColorSquare';
-import {GradientRect} from '@/components/color/GradientRect';
+import {ColorSquare} from '@/components/color/chip/ColorSquare';
+import {GradientRect} from '@/components/color/chip/GradientRect';
+import {NotanSquare} from '@/components/color/chip/NotanSquare';
 import {ImageToolbar} from '@/components/image/ImageToolbar';
 import {LoadingIndicator} from '@/components/loading/LoadingIndicator';
 import {TONAL_VALUE_LABELS} from '@/components/messages';
@@ -137,6 +138,16 @@ export function ImageTonalValues() {
         </Flex>
       ),
       title: screens[collapseBelow] ? undefined : t`Color map`,
+    },
+    {
+      value: TONAL_IMAGE_VALUES.length + 1,
+      label: (
+        <Flex align="center" gap="small">
+          <NotanSquare />
+          {screens[collapseBelow] && <Trans>Notan</Trans>}
+        </Flex>
+      ),
+      title: screens[collapseBelow] ? undefined : t`Notan`,
     },
   ];
 

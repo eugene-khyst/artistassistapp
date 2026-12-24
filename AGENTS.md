@@ -3,8 +3,28 @@
 Rules for AI coding agents working in this repository. Read the code for how things work; read this
 for what you must not break.
 
-Keep this file limited to instructions, constraints and non-obvious invariants. Never use it to
-retell behavior, structure, types or implementation details that are already clear from the code.
+Keep this file concise and limited to repository-wide instructions, constraints and non-obvious
+invariants. Put subsystem-specific invariants in a scoped `AGENTS.md` near the code; never retell
+behavior, structure, types or details already clear from code or enforced by ESLint/TypeScript.
+
+## Scoped Guides
+
+`src/services/` is pure business logic (no React). Read the scoped `AGENTS.md` before changing files
+in its area (or its paired stores/components):
+
+- [src/stores/AGENTS.md](src/stores/AGENTS.md) — Zustand slices, cross-tab sync, init, image editing
+- [src/services/canvas/AGENTS.md](src/services/canvas/AGENTS.md) — `Canvas`, `CanvasMode`,
+  `useZoomableImageCanvas`
+- [src/services/image/AGENTS.md](src/services/image/AGENTS.md) — Image/color packages, `DrawImage`,
+  interpolation, Upscale/Restore rules
+- [src/services/ml/AGENTS.md](src/services/ml/AGENTS.md) — ONNX models, WASM `.gz.bin`, WebGPU,
+  processed-image cache, tiling
+- [src/services/cloud/AGENTS.md](src/services/cloud/AGENTS.md) — Cloud sync, repair, ZIP,
+  `src/services/validation.ts`
+- [src/services/db/AGENTS.md](src/services/db/AGENTS.md) — IndexedDB schema, WebKit quirks,
+  migrations, style image storage
+- [src/services/auth/AGENTS.md](src/services/auth/AGENTS.md) — Auth sessions, login handoff,
+  `resolveAuth`, `ForceLogoutError`
 
 ## Commands
 
@@ -20,19 +40,21 @@ npm run lingui:extract
 npm run translate
 ```
 
-Fix lint and formatting with `npm run lint:fix` and `npm run format:write` rather than by hand.
+Fix lint, license headers and formatting with `npm run lint:fix` and `npm run format:write` rather
+than by hand.
+
+After a Lingui or SWC upgrade, run `npm run build`: `npm run test` skips Vite and the Lingui SWC
+plugin, so tests and lint pass while the deploy breaks. When `@swc/core` changes, rename its
+version-pinned `allowScripts` entry in `package.json`.
 
 `dev` and `preview` both serve `localhost:5173`, so IndexedDB — auth included — survives between
 them: use `build:dev` + `preview` to exercise the production bundle and service worker against local
 services, then return to `dev` without logging in again.
 
-Put tests in the root `test/` directory, mirroring `src/`; never under `src/`. Name a test
-`*.browser.test.ts` to run it against real WebGL2. `npm run test` deliberately omits the browser
-project, because the deploy environment cannot install Chromium; the pre-commit hook runs both.
-
-Never assert on console output; silence it with a spy where a test exercises a logged failure. Mock
-at the boundary a unit talks to, and assert the value a mock was called with rather than only that
-it was called.
+Put tests in `test/`, mirroring `src/` (never under `src/`), and name WebGL2 tests
+`*.browser.test.ts`. `npm run test` omits the browser project because the deploy environment cannot
+install Chromium; the pre-commit hook runs both. Never assert on console output — silence logged
+failures with a spy. Mock at the unit's boundary and assert the values a mock was called with.
 
 ## Change Discipline
 
@@ -45,299 +67,76 @@ current design demonstrably cannot satisfy the requirement and the maintainer ap
 Do not inspect, assess, or report the Git index or staging status unless asked. The index is
 intentionally stale during iterative work; review the working tree.
 
+Never commit: the maintainer commits each change whole. Describe a change as one set of edits, never
+as a sequence of commits. Review findings are for discussion; edit code only when asked to fix them.
+
 `@eugene-khyst/artistassistapp-color-mixer` and `@eugene-khyst/artistassistapp-image-processing` may
 depend on a local `.tgz` while a change to the package is tested here before it is committed and
 pushed. Never report that dependency. To switch back to the published package, run
 `npm i <package>@<version>`: a bare `npm i` keeps a locked `.tgz` whose version fits the range.
 
-## Stores
+## React Query Data Shape
 
-Rules that are not visible from a slice on its own:
-
-- Register every new durable store in `STORE_RELOADS` (`src/stores/sync/store-reloads.ts`). Its
-  order encodes the custom-brands → color-sets dependency, and tokens advance only after a
-  successful reload so failures retry on the next wake.
-- Cross-tab sync is wake-based (`visibilitychange`/`pageshow`), not broadcast. Persist a field for
-  another tab to read only when another tab must react to it.
-- Route local changes to serialized state through `persistChange`, never a direct db write.
-- Let `saveAppSettings` own the settings write: never duplicate the update in memory, and never add
-  optimistic synchronization or versioning. An IDB write failure is fatal.
-- Image-derived slices register `{abort, clear}` with `registerOriginalImageDependency` instead of
-  being enumerated by image selection. Editors register `{reset, clear, restore}` with
-  `imageEditorControls`. Keep both inversions: `edit-image-slice` must not know an editor slice.
-  `reset` runs when the editor closes or its command is undone; `clear` additionally for state that
-  survives an editor switch; `restore` puts back the controls that produced a command.
-- Guard `OnnxModel` setters by object identity, not `id`, so a React Query refetch can propagate
-  changed metadata for the same id into the active pipeline.
-- Leave `activateLatestColorSet` unawaited at the end of `loadColorSets`, so no reload path makes
-  `initApp` block on color data, and keep the identity re-check before it commits: an in-form save
-  changes the latest color set without bumping the reload revision.
-- Bump a `*ReloadRevision` counter only inside the slice's IDB reload action, so external
-  replacements re-prefill the form while in-form saves never clobber edits in progress.
-- `initApp` must always reset `isAppInitializing`. Bootstrap side effects go through
-  `runInitStepSafely` and queue failures with `addInitError` rather than blocking render;
-  `UnhandledRejectionHandler` drains that queue once on mount, so it is pre-mount-only.
-
-### Image editing
-
-- An `EditImageCommand` carries the editor controls that produced it, never values derived from
-  them, so a preview, an undo entry and a replayed step all restore the same controls. The one
-  exception is the percentile values, which cost a worker round trip and are cached on the command.
-- Keep `edit-image-command.ts` free of the WebGL applier in `edit-image.ts`, or every editor slice
-  pulls it into its module graph.
-- Consecutive edits from one editor must not compose (saturation 120 then 130 would replay as 1.56).
-  Add such an edit with `preview`, which marks it replaceable: the superseded command stays in the
-  history for undo but is never applied. Use `execute` wherever two edits do compose, as they do for
-  Crop, Correct perspective and Expand.
-- Preserve the identity of `imageBeforeLastEdit` across successive edits from one editor — it keeps
-  the percentile worker cache warm and is what the Adjust Colors white-point picker samples.
-- Adjust Colors previews on slider release (`onChangeComplete`), never while dragging, so nothing
-  anywhere is debounced. One release is one history entry. Reopening the editor or undoing under an
-  open one turns white balance off, so the white balance previewed on opening always belongs to the
-  first adjustment.
-- A failed or canceled edit may restore controls from the applied command, but must not reset an
-  unapplied value the user just set. Reset such controls only after a history change or an explicit
-  editor transition.
-- Before an editor transition resets controls backed by `appSettings`, await
-  `waitForAppSettingsSave`. Reserve its transition token before asynchronous work; only the latest
-  transition may select or open an editor, while successful whole-editor cleanup remains
-  unconditional.
-- `hasEditedImageAlpha` and `exportEditedImage` answer different questions and must not be merged:
-  save preserves the source format, alpha detection covers every alpha-capable type.
-- A command's result blob is internal transport — `applyEditImageCommand` decodes it straight back
-  and save re-encodes from the bitmap — so keep it lossless.
-
-## Services (`src/services/`)
-
-Pure business logic, no React.
-
-### `canvas/`
-
-- Keep the `visibilitychange`/`pageshow`/`focus` listeners in the base `Canvas`: they recover from
-  bitmaps the browser discarded while the tab was hidden.
-- Reset selection state owned by a `CanvasMode` (polygon vertices, crop rectangle) only in
-  `onImagesLoaded`. Never reset in `activate`/`deactivate` — toggling "Original" deactivates the
-  mode and must not discard the user's selection — and never bridge a store revision into a mode to
-  reset it. `CompositeCanvasMode` replays `onImagesLoaded` for an inactive delegate when it next
-  activates, so the delegate always has a context and the reset never sees a zero image dimension.
-  Store-side editor controls reset on editor switch instead, except the crop aspect ratio, which
-  shapes the rectangle and so resets only with the whole editor.
-- Pass a stable `sourceImageKey` to `useZoomableImageCanvas`: change it when the underlying source
-  image changes, keep it stable while regenerating derived images so the user's viewport survives.
-
-### `image/`
-
-- Filters, shaders, color quantization, sampling and `graphics` live in
-  `@eugene-khyst/artistassistapp-image-processing`; its `AGENTS.md` holds their rules. Change them
-  there, never by copying a module back into the app. Import each module by subpath.
-- Check the painting model's output shape here before passing strokes to `renderBrushStrokesWebGL`.
-- Convert a filter's canvas to `ImageBitmap` only where something takes ownership: slice state that
-  later closes it, or a Comlink call (an `OffscreenCanvas` cannot cross a worker boundary). Convert
-  with `transferToImageBitmap()`, never `createImageBitmap(canvas)`, which copies.
-
-### `ml/`
-
-- Catalog JSON carries identity and inference metadata only. Labels and scores live in the app,
-  keyed by id, so they can be translated.
-- Keep ONNX Runtime WASM bundled locally from `onnxruntime-web`; never point it at a third-party
-  CDN.
-- Ship that WASM as `.gz.bin` and decompress it in the inference worker: Cloudflare Pages rejects
-  files over 25 MiB, drops `Content-Encoding` from `_headers` and compresses again; servers send
-  `.gz` with `Content-Encoding`; the service worker skips an extension without a MIME type.
-- Never retain model bytes for a run-time fallback, and never add one: a failed run fails the job,
-  and the user turns WebGPU off in Help. Operations WebGPU cannot run already use the CPU inside the
-  same session.
-- Pin a model off WebGPU with `webGpu: false` in the catalog JSON, never by branching on its id in
-  code.
-- Pick the cache wrapper that matches what the slice already stores, so a cache hit never
-  re-encodes. Skip the cache for an image-editor command: its result blob already lives in the undo
-  history and `edit-image-slice` caches what it renders.
-- Keep the cache key rest-destructured, so a new model field joins it by default and the worst case
-  is a needless re-run, never a stale image. Strip a field only when another segment of the key
-  already encodes it. The key records the provider that actually ran, so turning WebGPU off re-runs
-  the model. The style image is an input: its digest belongs in `digests`.
-- Keep presentation fields out of the model JSON; renaming one there invalidates every cached image.
-  Pre- and post-processing live in code, which the JSON cannot express, so bump
-  `PROCESSED_IMAGE_CACHE_VERSION` when changing them.
-- The cache is derived data: keep it out of cloud sync, ZIP export and `store-changes`. Callers pick
-  the encode format (PNG for line art, the JPEG default for photo-like output).
-- One ONNX session exists at a time, so a nested `withInferenceSession` kills its own parent: inside
-  the callback use `transformImageInSession` with the supplied `run`, never `transformImage`.
-
-### `cloud/`
-
-- Detect edits with the canonical state hash, never a provider revision — revisions churn without
-  content changes. Treat cached remote IDs as hints and fall back to lookup.
-- Upload the state file last, as the commit point, so it always matches what was hashed. Serialize
-  cloud state from the complete `image-metadata` set, never filtered by local blob health: a photo
-  that must be uploaded and cannot be materialized aborts the sync, while a locally unreadable photo
-  already present remotely stays repairable from the cloud copy.
-- Downloads do not trust local metadata: fetch a photo unless its blob reads completely and matches
-  its digest. Image blobs are content-addressed staging, so re-uploading after a failure is safe.
-- Manual repair never calls provider create APIs. It tries matching files newest-first, verifies the
-  digest, and changes only the local blob cache, so the state hash stays unchanged. Normal downloads
-  distinguish a vanished remote file from invalid bytes; manual repair reports both as unavailable.
-- Blocking conflicts never offer disconnection. Their in-memory Postpone suppresses background sync
-  for the tab session and explicit sync clears it; update-notification dismissal is separate.
-- Disconnect must work without cached sync state, and moved-out items must survive it. Google
-  read/delete paths never create the root; only upload may.
-- `ImageUnreadableError` maps to `LocalImageUnreadable` at the cloud boundary. ZIP import/export is
-  local-only, validates entries and image digests before replacing local state, and export fails
-  open, omitting unreadable photos and their color mixtures.
-
-### `db/`
-
-- **`image-metadata` decides which photos exist; `image-blobs` is best-effort byte storage.**
-- Read blob records by primary key, never through an index: `index.get()`/`getAll()` return an
-  unreadable blob on iOS 18.4.x ([292142](https://bugs.webkit.org/show_bug.cgi?id=292142)).
-- Write only fresh bytes. Re-storing a blob read back from IndexedDB loses its file
-  ([240216](https://bugs.webkit.org/show_bug.cgi?id=240216)), which is why `touchImage` updates
-  metadata alone.
-- Migrations run inside `withWebLock` so concurrent tabs cannot race. A migration needing
-  non-IndexedDB awaits does that work in `prepare`, outside any transaction.
-- Never recreate or delete a retired store in `LegacyArtistAssistAppDB` automatically; migrations
-  empty them. Migration 006 may leave metadata without a blob when legacy bytes cannot be copied.
-- Recent Photos does not hash or filter blobs, so photos are never hidden or auto-deleted; a missing
-  or undecodable blob surfaces through the card's unavailable state. Do not add an availability
-  cache or a background scan.
-- Integrity-sensitive reads fully read and hash the bytes; `readImageBytes` reports missing,
-  unreadable or mismatched bytes as `ImageUnreadableError`. Manual repair checks metadata and writes
-  a fresh blob in one transaction, so it cannot resurrect a concurrently deleted photo.
-- A configured style image is checked against the digest in app settings rather than hashed; if its
-  record, digest or decoding is invalid, remove the record and the setting atomically while leaving
-  the model available for choosing a replacement.
-
-### `auth/`
-
-- Keep `auth-attempt` durable: a login that finishes in the browser has to reach the standalone
-  window. Email OTP and redirect completion must persist the same IDB session shape.
-- Verify and refresh only through `resolveAuth()`; refreshes serialize on `withAuthLock`.
-- Decryption failures throw `ForceLogoutError` and must route through `logout(error.type)`.
-
-### `validation.ts`
-
-Keep Valibot confined to external JSON validation. Custom-brand JSON and cloud shapes omit `rho`;
-`fromCustomColorBrandSource` reconstructs it at the persistence boundary.
-
-## React Query data shape
-
-- Fetchers consumed by hooks return plain arrays, never Maps, so RQ's `structuralSharing` (which
-  only walks plain objects and arrays) preserves data refs across refetches. Rebuild Maps in
-  `select` with `indexById`.
-- `select` identity must be stable: pass the helper directly under `useQuery`; for `useQueries`,
-  define a module-scope adapter (e.g. `indexColors` in `useColors.ts`), since TS cannot propagate
-  the queryFn type to the per-query `select` generic. `combine` must be `useCallback`'d.
-- Pass _stable_ collection props — see `selectedBrands` in `ColorSetChooser.tsx`. Antd's
-  `Form.useWatch` already returns reference-stable values.
+- Fetchers consumed by hooks return plain arrays (or plain objects), never `Map`s, so RQ's
+  `structuralSharing` preserves refs across refetches. Rebuild `Map`s in `select` with `indexById`.
+- Keep `select` identity stable: pass the helper directly under `useQuery`; for `useQueries`, define
+  a module-scope adapter (e.g. `indexColors` in `useColors.ts`), since TS cannot propagate the
+  `queryFn` type to the per-query `select` generic. Wrap `combine` in `useCallback`.
+- Pass stable collection props (see `selectedBrands` in `ColorSetChooser.tsx`; `Form.useWatch` is
+  already reference-stable).
 - In `useSelectedCatalogItem`, `defaultPredicate` keeps an item selectable without letting it become
-  the default.
-- `fetchColorsBulk` is store-only, with no React Query, and keeps its `Map<string, Map<…>>` shape.
-
-## Image pipeline
-
-- The package's `utils/graphics` is the shared surface: use `DrawImageSource` everywhere, and chain
-  `DrawImage.*` suppliers through the `drawImage` option of `drawImageToOffscreenCanvas` and
-  `imageToBlob` rather than computing crops at call sites.
-- `original-image-slice` downscales to 2K once at load; downstream slices resize to SD locally
-  before invoking workers.
-- Only `Interpolation.Lanczos` scales its kernel with the reduction factor, so linear and bilinear
-  alias when minifying and are upscale-only. `removeBackground` resamples its mask with
-  `Interpolation.Bilinear`: a soft matte must not ring, and the mask is normally upscaled. That is
-  settled — never propose Lanczos there.
-- ONNX-derived image slices invalidate through their setters: changing model, style or input aborts
-  and clears derived output; loaders no-op while already loading, commit only if their
-  `AbortController` is still current, and close stale `ImageBitmap`s.
-- `tiled-image-transformer` tiles for both Upscale and Restore. Its `tileCoreSize` default must stay
-  the same budget `getModelInputDrawImageParamsSupplier` applies, or a model without `maxPixelCount`
-  gets its tiles resized behind the tiler and the source rectangles read the wrong region.
-- Pass a tile through `padTile` before inference and never let the model's own resize run: pad by
-  edge replication with smoothing off, so the core keeps landing on whole output pixels and no
-  invented border reaches the model.
-- Keep `UPSCALE_TILE_HALO` wider than the model's 34px receptive field, so a tiled result matches an
-  untiled one and needs no feathering. Keep the factors integer divisors of the model's 4x, or core
-  boundaries stop landing on whole output pixels and seams return. A model with a wider receptive
-  field cannot be tiled at all.
-- Restore feathers instead, because channel attention pools over the whole tile and no halo makes a
-  tiled result match. Keep the ramp at twice the halo and draw the full padded tile: the ramp then
-  ends exactly where the previous tile's padding does. A wider halo is not a substitute. Every
-  Restore model keeps it: the deblur models leave a one-level step at butted tile edges.
+  the default. `fetchColorsBulk` is store-only (no React Query) and keeps its `Map<string, Map<…>>`.
 
 ## Web Workers
 
 - When the signal passed to `.run(operation, signal?)` aborts, the worker is terminated and the next
-  call creates a fresh one — so **a state-holding worker must not be passed a signal** unless losing
-  that state is the right answer to the abort, as it is for inference.
-- Pass an `ImageBitmap` in with Comlink's `transfer(image, [image])` so it moves instead of being
-  cloned. The main-thread reference is neutered afterwards: do not `close()` it. The worker owns the
-  bitmap and closes it once drawn.
+  call creates a fresh one — so **never pass a signal to a state-holding worker** unless losing that
+  state is the right answer to abort, as it is for inference.
+- Transfer `ImageBitmap`s with Comlink's `transfer(image, [image])` so they move instead of cloning.
+  The main-thread reference is neutered afterwards (do not `close()` it); the worker closes it.
 
 ## Internationalization
 
-- All user-facing strings use Lingui macros (`t`, `msg`, `<Trans>`). Source locale is
-  `src/locales/en.po`.
-- **Never run `lingui:extract` or `translate`.** Change the source strings and stop; leave the `.po`
-  files alone. Never inspect catalogs for missing translations or report missing entries in a
-  review.
-- Punctuate per block, not per string: a block of one sentence — a heading, an `Empty` description,
-  a one-line caption or label — takes no period; two or more sentences are punctuated normally. Keep
-  a colon when the line introduces a list.
+- All user-facing strings use Lingui macros (`t`, `defineMessage`, `<Trans>`, `<Plural>`). Source
+  locale is `src/locales/en.po`. Leave `.po` files alone; never inspect or report missing entries.
+- Punctuate per block, not per string: a one-sentence block (heading, `Empty` description, one-line
+  caption/label) takes no period; two or more sentences are punctuated normally. Keep a colon when
+  introducing a list.
 
-## PWA
+## PWA & Vite
 
-- COEP/COOP headers are required for SharedArrayBuffer, which ONNX WASM threading needs.
-- There are no Pages Functions: `public/_redirects` routes `/login/callback` to the SPA, where
-  application code completes auth. The service worker only serves the app shell for that navigation,
-  and its POST handling is limited to share-target imports.
-- Requests carrying `Authorization` or `cache: no-store`, and all requests to the auth origin, must
-  bypass runtime caching.
-- All persistence uses IndexedDB. `localStorage` is not used.
-
-## Vite
-
-- Use the `@/` alias for every non-same-folder import.
-- `.env` holds production settings and `.env.development` overlays them in development. Keep app,
-  auth, data and JWK values aligned: `VITE_APP_URL` is also the ID-token audience.
-- `src/config.ts` centralizes environment values and shared data-request timeouts; do not duplicate
-  them at call sites.
+- Keep COEP/COOP headers for `SharedArrayBuffer` (needed by ONNX WASM threading).
+- There are no Pages Functions: `public/_redirects` routes `/login/callback` to the SPA; the service
+  worker serves the app shell for SPA navigations and handles `POST` only for `/share-target`.
+- Requests with `Authorization` or `cache: no-store`, and all requests to the auth origin, must
+  bypass runtime caching. Persist everything in IndexedDB — never use `localStorage`.
+- Use `@/` for imports outside the current folder (ESLint enforces `../`; existing `./subfolder/`
+  imports are legacy). Centralize env values and shared data-request timeouts in `src/config.ts`,
+  and keep `.env` / `.env.development` aligned (`VITE_APP_URL` is also the ID-token audience).
 
 ## Styling
 
-- Global styles belong in one of the three layers loaded from `src/index.css`: resets, `.ant-*`
-  overrides, `u-*` utilities. Per-component styles live in co-located `*.module.css`.
-- Prefer AntD design tokens as CSS variables (`--ant-padding`, `--ant-color-bg-elevated`) over
-  hardcoded values or `theme.useToken()`.
+- Global styles live in the three layers imported by `src/index.css` (`base`, `antd-overrides`,
+  `utilities`); per-component styles live in co-located `*.module.css`.
+- Prefer AntD CSS variables (`--ant-padding`, `--ant-color-bg-elevated`) over hardcoded values or
+  `theme.useToken()`.
 - **AntD 6 injects its CSS-in-JS into `<head>` at runtime, after bundled CSS, so an override at
-  equal specificity loses by source order.** Any utility or module class overriding a property AntD
-  touches needs `!important`: `width` on Select/Input/Cascader, `margin` on
-  Form.Item/Divider/Slider, `padding` on Modal/Drawer/Card body slots, `color` on Typography and
-  `.anticon`, `background-color` on Card/Tabs nav. Inline `style` is exempt, since specificity 1000
-  always wins.
-- Pass dynamic values as CSS custom properties on `style`, typed via `CssVariables`, instead of
-  computing pixel values in JS when the CSS can consume a variable.
-- Fill the rest of a tab with `flex: 1; min-height: 0` inside a `u-tab-view` column. Never subtract
-  a toolbar height from `100dvh`: a wrapped toolbar or a warning line then pushes the page past the
-  viewport.
-- CSS Modules use bracket access (`styles['fooBar']`); `styles.fooBar` errors with TS4111.
+  equal specificity loses by source order.** Use `!important` when overriding properties AntD
+  touches (`width` on Select/Input/Cascader, `margin` on Form.Item/Divider/Slider, `padding` on
+  Modal/Drawer/Card body slots, `color` on Typography/`.anticon`, `background-color` on Card/Tabs
+  nav). Inline `style` is exempt.
+- Pass dynamic values as CSS custom properties on `style` typed via `CssVariables` instead of
+  computing pixel values in JS. Fill remaining tab space with `flex: 1; min-height: 0` inside a
+  `u-tab-view` column — never subtract a toolbar height from `100dvh`.
 
 ## Code Conventions
 
-### Comments
-
-Write none by default. A comment is only for a WHY the code cannot show: a browser bug, a
-workaround, an invariant that breaks if reordered, an error ignored on purpose.
-
-- One line. If it needs two, fix the name or the code instead.
-- Short, simple English. No slang, no idioms, no metaphors, no rhetorical dashes.
-- Never restate what the code or an identifier already says, and never narrate a change.
-
-### TypeScript
-
-- Every `.ts`/`.tsx` file except config and generated files must start with the AGPL-3.0 license
-  header; copy it from any existing source file.
+- **No comments:** never add a comment, not even a one-line WHY. Put the reason into a name (type
+  guard, named intermediate, candidate, factory). Leave the maintainer's comments as they are.
+- Prefer the leanest TypeScript construct that compiles: no unneeded callbacks, options or defensive
+  typing. Non-null assertions are allowed.
 - `[]` explicitly clears an array and `null` explicitly clears a non-array value. `undefined` never
   means clear: it leaves the value unchanged in an update, or selects the default otherwise.
 - No `.then()` chains. Use `async`/`await`; where the surrounding function cannot be async, `void` a
   single fire-and-forget promise, and use a `void` async IIFE only for several awaited steps or
   local error handling.
-- Use `import type` for type-only imports. Non-null assertions are allowed. Unused vars and imports
-  are errors; prefix a deliberately unused binding with `_`.

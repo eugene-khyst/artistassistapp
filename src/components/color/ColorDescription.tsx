@@ -25,12 +25,11 @@ import {
 } from '@eugene-khyst/artistassistapp-color-mixer';
 import {Space, Tooltip, Typography} from 'antd';
 
+import {ColorSquare} from '@/components/color/chip/ColorSquare';
 import {OpacityIcon} from '@/components/color/OpacityIcon';
 import {WarmthIcon} from '@/components/color/WarmthIcon';
 import {useColorBrands} from '@/hooks/useColorBrands';
 import {formatColorLabel} from '@/services/color/colors';
-
-import {ColorSquare} from './ColorSquare';
 
 interface Props {
   colorType: ColorType;
@@ -41,7 +40,7 @@ interface Props {
 export function ColorDescription({colorType, color, text}: Readonly<Props>) {
   const {brands} = useColorBrands(colorType);
 
-  const {brand: brandId, rgb, opacity, warmth} = color;
+  const {brand: brandId, rgb, undertones, opacity, warmth} = color;
   const brand: ColorBrandDefinition | undefined = brands?.get(brandId);
 
   if (!brand) {
@@ -51,7 +50,7 @@ export function ColorDescription({colorType, color, text}: Readonly<Props>) {
   const {shortName, fullName} = brand;
   return (
     <Space>
-      <ColorSquare hex={rgbToHex(...rgb)} size="large" text={text} />
+      <ColorSquare hex={rgbToHex(...rgb)} size="large" text={text} undertones={undertones} />
       <span>
         <Tooltip title={fullName}>
           <Typography.Text>{shortName || fullName}</Typography.Text>

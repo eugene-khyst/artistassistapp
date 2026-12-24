@@ -1,0 +1,38 @@
+.container {
+  box-sizing: border-box;
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  max-width: min(360px, calc(100vw - 32px));
+}
+
+.examples {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: var(--ant-margin-xxs);
+}
+
+.paintName {
+  overflow-wrap: anywhere;
+}
+
+.ratio {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.ratio strong {
+  font-weight: 700;
+}
+
+@media (max-width: 575px), (max-height: 500px) {
+  .popover {
+    position: fixed !important;
+    inset: 50% auto auto 50% !important;
+    transform: translate(-50%, -50%) !important;
+  }
+
+  .popover :global(.ant-popover-arrow) {
+    display: none !important;
+  }
+}

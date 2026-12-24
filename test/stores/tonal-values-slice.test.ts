@@ -26,10 +26,13 @@ const operations = vi.hoisted(() => ({
   createImageBitmapAndResize: vi.fn(),
   resizeToPixelCount: vi.fn(),
   toOffscreenCanvas: vi.fn(),
+  drawImageToOffscreenCanvas: vi.fn(),
   setImage: vi.fn(),
   calculatePercentiles: vi.fn(),
   adjustColors: vi.fn(),
   extractTonalValues: vi.fn(),
+  extractColorMap: vi.fn(),
+  extractNotan: vi.fn(),
   registerOriginalImageDependency: vi.fn(),
 }));
 
@@ -38,6 +41,7 @@ vi.mock('@eugene-khyst/artistassistapp-image-processing/utils/graphics', () => (
   ResizeImage: {resizeToPixelCount: operations.resizeToPixelCount},
   createImageBitmapAndResize: operations.createImageBitmapAndResize,
   toOffscreenCanvas: operations.toOffscreenCanvas,
+  drawImageToOffscreenCanvas: operations.drawImageToOffscreenCanvas,
 }));
 vi.mock('@eugene-khyst/artistassistapp-image-processing/rgb-channels-percentile', () => ({
   RgbChannelsPercentileCalculator: class {
@@ -51,6 +55,12 @@ vi.mock('@eugene-khyst/artistassistapp-image-processing/adjust-colors', () => ({
 vi.mock('@eugene-khyst/artistassistapp-image-processing/tonal-values', () => ({
   extractTonalValues: operations.extractTonalValues,
 }));
+vi.mock('@eugene-khyst/artistassistapp-image-processing/color-map', () => ({
+  extractColorMap: operations.extractColorMap,
+}));
+vi.mock('@eugene-khyst/artistassistapp-image-processing/notan', () => ({
+  extractNotan: operations.extractNotan,
+}));
 vi.mock('@/stores/original-image-slice', () => ({
   registerOriginalImageDependency: operations.registerOriginalImageDependency,
 }));
@@ -58,13 +68,21 @@ vi.mock('@/stores/original-image-slice', () => ({
 type TestStore = ReturnType<Parameters<typeof createTonalValuesSlice>[1]>;
 
 const resize = vi.fn();
+const flattenedCanvas = {width: 80, height: 50};
 
 function image(): ImageBitmap {
   return {width: 80, height: 50, close: vi.fn()};
 }
 
 function tonalImages(): ImageBitmap[] {
-  return [image(), image(), image(), image()];
+  return [image(), image(), image()];
+}
+
+function expectTonalImages(actual: ImageBitmap[], expected: ImageBitmap[]): void {
+  expect(actual).toHaveLength(expected.length);
+  actual.forEach((image, i) => {
+    expect(image).toBe(expected[i]);
+  });
 }
 
 function createTestStore() {
@@ -85,10 +103,43 @@ beforeEach(() => {
   operations.resizeToPixelCount.mockReturnValue(resize);
   operations.createImageBitmapAndResize.mockImplementation(() => Promise.resolve(image()));
   operations.adjustColors.mockReturnValue({});
+  operations.drawImageToOffscreenCanvas.mockReturnValue([flattenedCanvas]);
   operations.extractTonalValues.mockImplementation(tonalImages);
+  operations.extractColorMap.mockImplementation(image);
+  operations.extractNotan.mockImplementation(image);
 });
 
 afterEach(() => vi.resetAllMocks());
+
+describe('tonal values', () => {
+  it('adds the color map and the notan after the tonal values and releases them all with the original image', () => {
+    const store = createTestStore();
+    const {originalImage} = store.getState() as unknown as {originalImage: ImageBitmap};
+    const result = tonalImages();
+    const colorMap = image();
+    const notan = image();
+    operations.extractTonalValues.mockReturnValueOnce(result);
+    operations.extractColorMap.mockReturnValueOnce(colorMap);
+    operations.extractNotan.mockReturnValueOnce(notan);
+
+    store.getState().loadTonalImages();
+
+    expect(operations.drawImageToOffscreenCanvas).toHaveBeenCalledExactlyOnceWith(originalImage, {
+      fillStyle: '#fff',
+    });
+    expect(operations.extractTonalValues).toHaveBeenCalledExactlyOnceWith(flattenedCanvas);
+    expect(operations.extractColorMap).toHaveBeenCalledExactlyOnceWith(flattenedCanvas);
+    expect(operations.extractNotan).toHaveBeenCalledExactlyOnceWith(flattenedCanvas);
+    expectTonalImages(store.getState().tonalImages, [...result, colorMap, notan]);
+
+    originalImageDependency().clear!();
+
+    expect(store.getState().tonalImages).toEqual([]);
+    [...result, colorMap, notan].forEach(image => {
+      expect(image.close).toHaveBeenCalledOnce();
+    });
+  });
+});
 
 describe('comparison tonal values', () => {
   it('extracts tonal values from the photo resized like the original image', async () => {
@@ -96,15 +147,19 @@ describe('comparison tonal values', () => {
     const file = new File([], 'painting.jpg');
     const photo = image();
     const result = tonalImages();
+    const colorMap = image();
+    const notan = image();
     operations.createImageBitmapAndResize.mockResolvedValueOnce(photo);
     operations.extractTonalValues.mockReturnValueOnce(result);
+    operations.extractColorMap.mockReturnValueOnce(colorMap);
+    operations.extractNotan.mockReturnValueOnce(notan);
 
     await expect(store.getState().loadComparisonTonalImages(file)).resolves.toBe(true);
 
     expect(operations.resizeToPixelCount).toHaveBeenCalledExactlyOnceWith(2048 * 1080);
     expect(operations.createImageBitmapAndResize).toHaveBeenCalledExactlyOnceWith(file, resize);
     expect(photo.close).toHaveBeenCalledOnce();
-    expect(store.getState().comparisonTonalImages).toBe(result);
+    expectTonalImages(store.getState().comparisonTonalImages, [...result, colorMap, notan]);
     expect(store.getState().isComparisonTonalImagesLoading).toBe(false);
   });
 
@@ -125,7 +180,12 @@ describe('comparison tonal values', () => {
     expect(operations.setImage).toHaveBeenCalledExactlyOnceWith(canvas);
     expect(operations.calculatePercentiles).toHaveBeenCalledExactlyOnceWith(0.98);
     expect(operations.adjustColors).toHaveBeenCalledExactlyOnceWith(canvas, {}, {maxValues});
-    expect(operations.extractTonalValues).toHaveBeenCalledExactlyOnceWith(balancedPhoto);
+    expect(operations.drawImageToOffscreenCanvas).toHaveBeenCalledExactlyOnceWith(balancedPhoto, {
+      fillStyle: '#fff',
+    });
+    expect(operations.extractTonalValues).toHaveBeenCalledExactlyOnceWith(flattenedCanvas);
+    expect(operations.extractColorMap).toHaveBeenCalledExactlyOnceWith(flattenedCanvas);
+    expect(operations.extractNotan).toHaveBeenCalledExactlyOnceWith(flattenedCanvas);
   });
 
   it('releases the previous comparison when a new photo replaces it', async () => {
@@ -143,7 +203,7 @@ describe('comparison tonal values', () => {
     next.forEach(image => {
       expect(image.close).not.toHaveBeenCalled();
     });
-    expect(store.getState().comparisonTonalImages).toBe(next);
+    expectTonalImages(store.getState().comparisonTonalImages.slice(0, -2), next);
   });
 
   it('commits only the latest of overlapping photos', async () => {
@@ -171,7 +231,7 @@ describe('comparison tonal values', () => {
     await expect(first).resolves.toBe(false);
     expect(firstPhoto.close).toHaveBeenCalledOnce();
     expect(operations.toOffscreenCanvas).toHaveBeenCalledExactlyOnceWith(secondPhoto);
-    expect(store.getState().comparisonTonalImages).toBe(result);
+    expectTonalImages(store.getState().comparisonTonalImages.slice(0, -2), result);
   });
 
   it('releases the comparison on exit', async () => {
@@ -249,7 +309,7 @@ describe('comparison tonal values', () => {
       store.getState().loadComparisonTonalImages(new File([], 'broken.jpg'))
     ).rejects.toThrow('Decoding failed');
 
-    expect(store.getState().comparisonTonalImages).toBe(result);
+    expectTonalImages(store.getState().comparisonTonalImages.slice(0, -2), result);
     result.forEach(image => {
       expect(image.close).not.toHaveBeenCalled();
     });

@@ -17,6 +17,7 @@
  */
 
 import {WHITE_HEX} from '@eugene-khyst/artistassistapp-color-mixer';
+import {Vector} from '@eugene-khyst/artistassistapp-image-processing/math/geometry';
 import {afterEach, describe, expect, it, vi} from 'vitest';
 import {createStore} from 'zustand/vanilla';
 
@@ -74,7 +75,8 @@ function adjustColorsControls(overrides: Partial<AdjustColorsControls> = {}): Ad
   return {
     whiteBalanceMethod: AdjustColorsWhiteBalanceMethod.Percentile,
     percentile: 98,
-    whitePoint: WHITE_HEX,
+    whitePoint: null,
+    whitePointPosition: null,
     saturation: 100,
     inputLevels: [0, 255],
     gammaPercent: 50,
@@ -151,6 +153,7 @@ describe('AdjustColorsSlice', () => {
     const {store} = createTestStore(createImage());
     store.getState().setAdjustColorsControls({
       whiteBalanceMethod: AdjustColorsWhiteBalanceMethod.WhitePoint,
+      whitePoint: '#fffffe',
       percentile: 90,
       saturation: 120,
       inputLevels: [10, 240],
@@ -161,7 +164,8 @@ describe('AdjustColorsSlice', () => {
     expect(store.getState().adjustColorsControls).toEqual({
       whiteBalanceMethod: AdjustColorsWhiteBalanceMethod.Percentile,
       percentile: 98,
-      whitePoint: WHITE_HEX,
+      whitePoint: null,
+      whitePointPosition: null,
       saturation: 100,
       inputLevels: [0, 255],
       gammaPercent: 50,
@@ -229,18 +233,86 @@ describe('AdjustColorsSlice', () => {
     expect(preview).toHaveBeenCalledOnce();
   });
 
-  it('offers the initial white balance once and leaves it off after reset', async () => {
-    const resizedImage = createImage();
-    imageOperations.resizeImageBitmap.mockResolvedValue(resizedImage);
-    imageOperations.calculatePercentiles.mockResolvedValue([0.9, 0.8, 0.7]);
-    const {store, preview} = createTestStore(createImage());
+  it('opens with the 98th percentile without searching for white paper', async () => {
+    const resized = createImage();
+    imageOperations.resizeImageBitmap.mockResolvedValueOnce(resized);
+    imageOperations.calculatePercentiles.mockResolvedValueOnce([0.9, 0.8, 0.7]);
+    const {getPreviewCommand} = createTestStore(createImage());
 
     await imageEditorControls.open(ImageEditorKey.AdjustColors);
 
+    expect(imageOperations.setImage).toHaveBeenCalledExactlyOnceWith(resized, {
+      findWhitePoint: false,
+    });
+    expect(imageOperations.calculatePercentiles).toHaveBeenCalledExactlyOnceWith(0.98);
+    expect(getPreviewCommand()).toEqual({
+      type: EditImageCommandType.AdjustColors,
+      controls: adjustColorsControls(),
+      maxValues: [0.9, 0.8, 0.7],
+    });
+  });
+
+  it('detects the white point when Reference is selected and keeps manual changes', async () => {
+    const source = {close: vi.fn(), width: 4800, height: 3200} as ImageBitmap;
+    const resized = createImage();
+    imageOperations.resizeImageBitmap.mockResolvedValue(resized);
+    imageOperations.setImage
+      .mockResolvedValueOnce(null)
+      .mockResolvedValueOnce({rgb: [230, 210, 190], x: 0.75, y: 0.125});
+    imageOperations.calculatePercentiles.mockResolvedValueOnce([0.9, 0.8, 0.7]);
+    const {store, preview, getPreviewCommand} = createTestStore(source);
+
+    await imageEditorControls.open(ImageEditorKey.AdjustColors);
+    store
+      .getState()
+      .setAdjustColorsControls({whiteBalanceMethod: AdjustColorsWhiteBalanceMethod.WhitePoint});
+    await store.getState().previewAdjustColors();
+
+    const controls = adjustColorsControls({
+      whiteBalanceMethod: AdjustColorsWhiteBalanceMethod.WhitePoint,
+      whitePoint: '#e6d2be',
+      whitePointPosition: new Vector(1200, -1200),
+    });
+    expect(imageOperations.setImage.mock.calls).toEqual([
+      [resized, {findWhitePoint: false}],
+      [resized, {findWhitePoint: true}],
+    ]);
+    expect(store.getState().adjustColorsControls).toEqual(controls);
+    expect(getPreviewCommand()).toEqual({type: EditImageCommandType.AdjustColors, controls});
+
+    const manual = {whitePoint: '#efecea', whitePointPosition: new Vector(-50, 90)};
+    store.getState().setAdjustColorsControls(manual);
+    await store.getState().previewAdjustColors();
+    await imageEditorControls.open(ImageEditorKey.AdjustColors);
+    expect(getPreviewCommand()).toMatchObject({controls: manual});
+    expect(store.getState().adjustColorsControls).toMatchObject(manual);
+    expect(imageOperations.setImage).toHaveBeenCalledTimes(2);
+    expect(preview).toHaveBeenCalledTimes(3);
+  });
+
+  it('keeps WhitePoint as #FFFFFF when no reference is found and leaves balance off after reset', async () => {
+    imageOperations.setImage.mockResolvedValue(null);
+    const resizedImage = createImage();
+    imageOperations.resizeImageBitmap.mockResolvedValue(resizedImage);
+    const {store, preview, getPreviewCommand} = createTestStore(createImage());
+
+    store
+      .getState()
+      .setAdjustColorsControls({whiteBalanceMethod: AdjustColorsWhiteBalanceMethod.WhitePoint});
+    await store.getState().previewAdjustColors();
+
+    const expected = adjustColorsControls({
+      whiteBalanceMethod: AdjustColorsWhiteBalanceMethod.WhitePoint,
+      whitePoint: WHITE_HEX,
+      whitePointPosition: null,
+    });
     expect(preview).toHaveBeenCalledOnce();
-    expect(store.getState().adjustColorsControls.whiteBalanceMethod).toBe(
-      AdjustColorsWhiteBalanceMethod.Percentile
-    );
+    expect(imageOperations.calculatePercentiles).not.toHaveBeenCalled();
+    expect(store.getState().adjustColorsControls).toEqual(expected);
+    expect(getPreviewCommand()).toEqual({
+      type: EditImageCommandType.AdjustColors,
+      controls: expected,
+    });
 
     imageEditorControls.reset(ImageEditorKey.AdjustColors);
     await imageEditorControls.open(ImageEditorKey.AdjustColors);
@@ -322,13 +394,25 @@ describe('AdjustColorsSlice', () => {
     imageOperations.calculatePercentiles.mockResolvedValueOnce([0.9, 0.8, 0.7]);
     const {store, getPreviewCommand} = createTestStore(image);
 
-    store.setState({adjustColorsControls: adjustColorsControls({saturation: 100})});
+    store.setState({
+      adjustColorsControls: adjustColorsControls({
+        whiteBalanceMethod: AdjustColorsWhiteBalanceMethod.Percentile,
+        saturation: 100,
+      }),
+    });
     await store.getState().previewAdjustColors();
-    store.setState({adjustColorsControls: adjustColorsControls({saturation: 110})});
+    store.setState({
+      adjustColorsControls: adjustColorsControls({
+        whiteBalanceMethod: AdjustColorsWhiteBalanceMethod.Percentile,
+        saturation: 110,
+      }),
+    });
     await store.getState().previewAdjustColors();
 
     expect(imageOperations.resizeImageBitmap).toHaveBeenCalledExactlyOnceWith(image, 2_000_000);
-    expect(imageOperations.setImage).toHaveBeenCalledExactlyOnceWith(resizedImage);
+    expect(imageOperations.setImage).toHaveBeenCalledExactlyOnceWith(resizedImage, {
+      findWhitePoint: false,
+    });
     expect(imageOperations.calculatePercentiles).toHaveBeenCalledExactlyOnceWith(0.98);
     expect(getPreviewCommand()).toMatchObject({
       type: EditImageCommandType.AdjustColors,
@@ -360,7 +444,9 @@ describe('AdjustColorsSlice', () => {
     });
     await store.getState().previewAdjustColors();
 
-    expect(imageOperations.setImage).toHaveBeenCalledExactlyOnceWith(resizedImage);
+    expect(imageOperations.setImage).toHaveBeenCalledExactlyOnceWith(resizedImage, {
+      findWhitePoint: false,
+    });
     expect(imageOperations.calculateAutoWhiteBalanceLevels.mock.calls).toEqual([[], []]);
     expect(getPreviewCommand()).toEqual({
       type: EditImageCommandType.AdjustColors,
@@ -377,6 +463,9 @@ describe('AdjustColorsSlice', () => {
       .mockResolvedValueOnce([0.6, 0.5, 0.4]);
     const {store, getPreviewCommand} = createTestStore(createImage());
 
+    store.getState().setAdjustColorsControls({
+      whiteBalanceMethod: AdjustColorsWhiteBalanceMethod.Percentile,
+    });
     await store.getState().previewAdjustColors();
     store.getState().setAdjustColorsControls({percentile: 90});
     await store.getState().previewAdjustColors();
@@ -395,6 +484,9 @@ describe('AdjustColorsSlice', () => {
     });
     const {store, getPreviewCommand} = createTestStore(createImage());
 
+    store.getState().setAdjustColorsControls({
+      whiteBalanceMethod: AdjustColorsWhiteBalanceMethod.Percentile,
+    });
     await store.getState().previewAdjustColors();
     store.getState().setAdjustColorsControls({
       whiteBalanceMethod: AdjustColorsWhiteBalanceMethod.Auto,
@@ -405,7 +497,9 @@ describe('AdjustColorsSlice', () => {
     });
     await store.getState().previewAdjustColors();
 
-    expect(imageOperations.setImage).toHaveBeenCalledExactlyOnceWith(resizedImage);
+    expect(imageOperations.setImage).toHaveBeenCalledExactlyOnceWith(resizedImage, {
+      findWhitePoint: false,
+    });
     expect(imageOperations.calculatePercentiles).toHaveBeenCalledExactlyOnceWith(0.98);
     expect(imageOperations.calculateAutoWhiteBalanceLevels).toHaveBeenCalledExactlyOnceWith();
     expect(getPreviewCommand()).toEqual({
@@ -429,6 +523,9 @@ describe('AdjustColorsSlice', () => {
       .mockResolvedValueOnce([0.6, 0.5, 0.4]);
     const {store, getPreviewCommand, abortPreview, setImage} = createTestStore(firstImage);
 
+    store.getState().setAdjustColorsControls({
+      whiteBalanceMethod: AdjustColorsWhiteBalanceMethod.Percentile,
+    });
     await store.getState().previewAdjustColors();
     setImage(createImage());
     imageOperations.setImage.mockImplementationOnce(abortPreview);
@@ -437,9 +534,9 @@ describe('AdjustColorsSlice', () => {
     await store.getState().previewAdjustColors();
 
     expect(imageOperations.setImage.mock.calls).toEqual([
-      [firstResizedImage],
-      [abortedResizedImage],
-      [reloadedResizedImage],
+      [firstResizedImage, {findWhitePoint: false}],
+      [abortedResizedImage, {findWhitePoint: false}],
+      [reloadedResizedImage, {findWhitePoint: false}],
     ]);
     expect(getPreviewCommand()).toMatchObject({maxValues: [0.6, 0.5, 0.4]});
   });
@@ -457,6 +554,9 @@ describe('AdjustColorsSlice', () => {
       .mockResolvedValueOnce([0.6, 0.5, 0.4]);
     const {store, getPreviewCommand, setImage} = createTestStore(firstImage);
 
+    store.getState().setAdjustColorsControls({
+      whiteBalanceMethod: AdjustColorsWhiteBalanceMethod.Percentile,
+    });
     await store.getState().previewAdjustColors();
     setImage(secondImage);
     await store.getState().previewAdjustColors();
@@ -466,8 +566,8 @@ describe('AdjustColorsSlice', () => {
       [secondImage, 2_000_000],
     ]);
     expect(imageOperations.setImage.mock.calls).toEqual([
-      [firstResizedImage],
-      [secondResizedImage],
+      [firstResizedImage, {findWhitePoint: false}],
+      [secondResizedImage, {findWhitePoint: false}],
     ]);
     expect(imageOperations.calculatePercentiles.mock.calls).toEqual([[0.98], [0.98]]);
     expect(getPreviewCommand()).toMatchObject({maxValues: [0.6, 0.5, 0.4]});

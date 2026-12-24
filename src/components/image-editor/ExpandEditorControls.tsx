@@ -234,12 +234,12 @@ export function ExpandEditorControls({expandingMode}: Readonly<Props>) {
         <Form.Item label={<Trans>Color</Trans>} labelCol={{className: 'u-pb-0'}} className="u-mb-0">
           <ColorPicker
             title={t`Color`}
-            presets={[{label: <Trans>White</Trans>, colors: [WHITE_HEX]}]}
-            disabledAlpha
             value={expandControls.color}
             onChangeComplete={(color: AggregationColor) => {
               setExpandControls({color: color.toHexString()});
             }}
+            disabledAlpha
+            presets={[{label: <Trans>White</Trans>, colors: [WHITE_HEX]}]}
             classNames={{popup: {root: 'color-picker-high-z-index'}}}
           />
         </Form.Item>

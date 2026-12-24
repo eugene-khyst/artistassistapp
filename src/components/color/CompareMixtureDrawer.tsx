@@ -16,7 +16,21 @@
  * along with this program.  If not, see <http://www.gnu.org/licenses/>.
  */
 
-import {type ColorMixture, rgbToHex} from '@eugene-khyst/artistassistapp-color-mixer';
+import {
+  type Color,
+  COLOR_MIXING,
+  type ColorMixture,
+  ColorType,
+  gcd,
+  getMixtureMatchScore,
+  isFullStrength,
+  isRgbEqual,
+  type MixtureAdjustment,
+  MixtureAdjustmentKind,
+  PAPER_WHITE,
+  recommendMixtureAdjustment,
+  rgbToHex,
+} from '@eugene-khyst/artistassistapp-color-mixer';
 import {
   createImageBitmapAndResize,
   IMAGE_SIZE,
@@ -24,8 +38,9 @@ import {
 } from '@eugene-khyst/artistassistapp-image-processing/utils/graphics';
 import {Trans, useLingui} from '@lingui/react/macro';
 import {Col, Drawer, Flex, Grid, Row, Space, Typography} from 'antd';
-import {useCallback, useEffect, useMemo, useRef, useState} from 'react';
+import {type ReactNode, useCallback, useEffect, useMemo, useRef, useState} from 'react';
 
+import {ColorSquare} from '@/components/color/chip/ColorSquare';
 import {PhotoPicker} from '@/components/file/PhotoPicker';
 import {useZoomableImageCanvas} from '@/hooks/useZoomableImageCanvas';
 import {
@@ -33,24 +48,79 @@ import {
   ImageComparisonMode,
 } from '@/services/canvas/mode/image-comparison-mode';
 import {
-  getMixtureMatchScore,
-  MixtureAdjustmentKind,
-  recommendMixtureAdjustment,
-} from '@/services/color/compare-mixture';
-import {
   findMixtureRegions,
   MixturePhotoProblem,
   type MixturePhotoSamples,
   sampleMixturePhoto,
 } from '@/services/image/compare-mixture';
+import {formatFraction, formatRatio} from '@/utils/format';
 
 import {ColorDescription} from './ColorDescription';
-import {ColorSquare} from './ColorSquare';
 import styles from './CompareMixtureDrawer.module.css';
+
+const SAMPLE_MESSAGES: Record<MixturePhotoProblem, ReactNode> = {
+  [MixturePhotoProblem.MissingRegions]: (
+    <Trans>
+      Drag one square onto the white paper or canvas and the other onto your mix to compare them
+    </Trans>
+  ),
+  [MixturePhotoProblem.InvalidReference]: (
+    <Trans>Move the white point to the white paper or canvas, away from shadows and glare</Trans>
+  ),
+  [MixturePhotoProblem.OverlappingRegions]: <Trans>Move the squares so they do not overlap</Trans>,
+};
 
 interface Props {
   colorMixture: ColorMixture;
   onClose: () => void;
+}
+
+function tintWhitePart({type, parts}: ColorMixture): number {
+  if (!COLOR_MIXING[type].tint) {
+    return 0;
+  }
+  return parts.reduce((sum, {color, part}) => sum + (color.isWhite ? part : 0), 0);
+}
+
+function getTintRatio(mixture: ColorMixture): string | null {
+  if (mixture.white) {
+    return formatRatio(mixture.whiteFraction, true);
+  }
+  const whitePart = tintWhitePart(mixture);
+  if (!whitePart) {
+    return null;
+  }
+  const totalPart = mixture.parts.reduce((sum, {part}) => sum + part, 0);
+  const colorPart = totalPart - whitePart;
+  if (colorPart <= 0) {
+    return null;
+  }
+  const divisor = gcd(colorPart, whitePart);
+  return formatRatio([whitePart / divisor, totalPart / divisor], true);
+}
+
+function SwatchInstructions({mixture}: {mixture: ColorMixture}) {
+  const thickness = formatFraction(mixture.consistency);
+  const tintRatio = getTintRatio(mixture);
+  if (tintRatio) {
+    if (isFullStrength(mixture)) {
+      return <Trans>Mix your color with white in a {tintRatio} ratio and paint a swatch</Trans>;
+    }
+    return (
+      <Trans>
+        Mix your color with white in a {tintRatio} ratio. Paint a swatch at {thickness} of full
+        thickness.
+      </Trans>
+    );
+  }
+  if (isFullStrength(mixture)) {
+    return <Trans>Paint a swatch of your mix</Trans>;
+  }
+  if (mixture.type === ColorType.WatercolorPaint) {
+    const ratio = formatRatio(mixture.consistency);
+    return <Trans>Paint a wash using a {ratio} ratio of paint to water</Trans>;
+  }
+  return <Trans>Paint a swatch at {thickness} of full thickness</Trans>;
 }
 
 export function CompareMixtureDrawer({colorMixture, onClose}: Readonly<Props>) {
@@ -74,7 +144,8 @@ export function CompareMixtureDrawer({colorMixture, onClose}: Readonly<Props>) {
     [photo]
   );
 
-  const [targetR, targetG, targetB] = colorMixture.tintRgb;
+  const {underlayerRgb} = colorMixture;
+  const [targetR, targetG, targetB] = colorMixture.layerRgb;
   const modeSupplier = useCallback(
     () =>
       new ImageComparisonMode({
@@ -130,16 +201,10 @@ export function CompareMixtureDrawer({colorMixture, onClose}: Readonly<Props>) {
   const matchScoreText = samples.mixture
     ? getMixtureMatchScore(colorMixture, samples.mixture).toFixed(1)
     : null;
-  const sampleMessage =
-    samples.problem === MixturePhotoProblem.InvalidReference ? (
-      <Trans>Move the white point to the white paper or canvas, away from shadows and glare</Trans>
-    ) : samples.problem === MixturePhotoProblem.OverlappingRegions ? (
-      <Trans>Move the squares so they do not overlap</Trans>
-    ) : null;
 
   const targetColor = (
     <Space>
-      <ColorSquare hex={rgbToHex(...colorMixture.tintRgb)} size="large" />
+      <ColorSquare hex={rgbToHex(...colorMixture.layerRgb)} size="large" />
       <Typography.Text>
         <Trans>Target color</Trans>
       </Typography.Text>
@@ -155,22 +220,24 @@ export function CompareMixtureDrawer({colorMixture, onClose}: Readonly<Props>) {
       onClose={onClose}
     >
       <Flex vertical gap="middle">
+        <Typography.Text strong>
+          <SwatchInstructions mixture={colorMixture} />
+        </Typography.Text>
+        {underlayerRgb && !isRgbEqual(...underlayerRgb, ...PAPER_WHITE) && (
+          <Space>
+            <ColorSquare hex={rgbToHex(...underlayerRgb)} />
+            <Typography.Text>
+              <Trans>Paint over the same background color as in the recipe</Trans>
+            </Typography.Text>
+          </Space>
+        )}
         {!photo && (
-          <Flex vertical gap="small">
-            <Typography.Text>
-              <Trans>
-                Paint a swatch of your mix at full strength on white paper or canvas. For a wash or
-                thin layer, test the mix before you thin it.
-              </Trans>
-            </Typography.Text>
-            <Typography.Text>
-              <Trans>
-                If your paint changes color as it dries, wait until the swatch is dry. Take the
-                photo in even light, with some of the white paper or canvas showing and no shadows
-                or glare.
-              </Trans>
-            </Typography.Text>
-          </Flex>
+          <Typography.Text>
+            <Trans>
+              If the color changes as it dries, let the swatch dry first. Take a photo in even
+              light. Include some white paper or canvas in the photo so you can set the white point.
+            </Trans>
+          </Typography.Text>
         )}
         <PhotoPicker loading={loading} error={photoError} onChange={selectPhoto} />
         {photo ? (
@@ -184,13 +251,18 @@ export function CompareMixtureDrawer({colorMixture, onClose}: Readonly<Props>) {
                     aria-label={t`Photo with squares on the white point and your mix`}
                   />
                 </div>
-                <Typography.Text>
-                  <Trans>
-                    Check that one square, the white point, is on the white paper or canvas and the
-                    other is on your mix. Drag a square to move it.
-                  </Trans>
-                </Typography.Text>
-                {sampleMessage && <Typography.Text type="warning">{sampleMessage}</Typography.Text>}
+                {samples.problem !== null ? (
+                  <Typography.Text type="warning">
+                    {SAMPLE_MESSAGES[samples.problem]}
+                  </Typography.Text>
+                ) : (
+                  <Typography.Text>
+                    <Trans>
+                      Check that one square, the white point, is on the white paper or canvas and
+                      the other is on your mix. Drag a square to move it.
+                    </Trans>
+                  </Typography.Text>
+                )}
               </Flex>
             </Col>
             <Col xs={24} md={12}>
@@ -226,32 +298,14 @@ export function CompareMixtureDrawer({colorMixture, onClose}: Readonly<Props>) {
                   </Space>
                 </Flex>
                 {!loading && adjustment && (
-                  <Flex vertical gap="small" role="status" aria-live="polite">
-                    {adjustment.kind === MixtureAdjustmentKind.AddPaint ? (
-                      <>
-                        <Typography.Text strong>
-                          <Trans>Add a little more:</Trans>
-                        </Typography.Text>
-                        {adjustment.colors.map(color => (
-                          <ColorDescription
-                            key={`${color.brand}-${color.id}`}
-                            colorType={colorMixture.type}
-                            color={color}
-                          />
-                        ))}
-                        <Typography.Text>
-                          <Trans>Mix well and take a new photo</Trans>
-                        </Typography.Text>
-                      </>
-                    ) : (
-                      <Typography.Text strong>
-                        {adjustment.kind === MixtureAdjustmentKind.WithinTargetTolerance ? (
-                          <Trans>Your mix is close to the target</Trans>
-                        ) : (
-                          <Trans>No better match found. Check the swatch and lighting.</Trans>
-                        )}
-                      </Typography.Text>
-                    )}
+                  <Flex
+                    vertical
+                    gap="small"
+                    role="status"
+                    aria-live="polite"
+                    className={styles['advice']}
+                  >
+                    <AdjustmentAdvice adjustment={adjustment} mixture={colorMixture} />
                   </Flex>
                 )}
               </Flex>
@@ -262,5 +316,95 @@ export function CompareMixtureDrawer({colorMixture, onClose}: Readonly<Props>) {
         )}
       </Flex>
     </Drawer>
+  );
+}
+
+function PaintInstruction({
+  mixture,
+  colors,
+}: {
+  mixture: ColorMixture;
+  colors: readonly [Color, ...Color[]];
+}) {
+  if (colors.length > 1) return <Trans>Add a little more of each paint</Trans>;
+  const [paint] = colors;
+  if (paint.isWhite || paint === mixture.white) {
+    return <Trans>Add a little more white to your mix</Trans>;
+  }
+  if (mixture.white || tintWhitePart(mixture) > 0) {
+    return <Trans>Add a little more of this color to your tint</Trans>;
+  }
+  return <Trans>Add a little more of this paint</Trans>;
+}
+
+function AdjustmentAdvice({
+  adjustment,
+  mixture,
+}: {
+  adjustment: MixtureAdjustment;
+  mixture: ColorMixture;
+}) {
+  if (!('isClose' in adjustment)) {
+    return (
+      <Typography.Text strong>
+        {adjustment.kind === MixtureAdjustmentKind.WithinTargetTolerance ? (
+          <Trans>Your mix is a good match. You can use it as is.</Trans>
+        ) : (
+          <Trans>No better match found. Check the swatch and lighting.</Trans>
+        )}
+      </Typography.Text>
+    );
+  }
+
+  // Strength advice may name paint to add as well.
+  const {colors, kind, isClose} = adjustment;
+  const paint = colors && (
+    <Flex vertical gap="small">
+      <Typography.Text>
+        <PaintInstruction mixture={mixture} colors={colors} />
+      </Typography.Text>
+      {colors.map(color => (
+        <ColorDescription
+          key={`${color.brand}-${color.id}`}
+          colorType={mixture.type}
+          color={color}
+        />
+      ))}
+    </Flex>
+  );
+  const watercolor = mixture.type === ColorType.WatercolorPaint;
+  const strength =
+    kind === MixtureAdjustmentKind.AddPaint ? null : (
+      <Typography.Text>
+        {kind === MixtureAdjustmentKind.DecreaseStrength ? (
+          watercolor ? (
+            <Trans>Add a little more water</Trans>
+          ) : (
+            <Trans>Apply a slightly thinner layer</Trans>
+          )
+        ) : watercolor ? (
+          <Trans>Use a little less water</Trans>
+        ) : (
+          <Trans>Apply a slightly thicker layer</Trans>
+        )}
+      </Typography.Text>
+    );
+  return (
+    <>
+      <Typography.Text strong>
+        {isClose ? <Trans>Your mix is close</Trans> : <Trans>For a closer match</Trans>}
+      </Typography.Text>
+      {paint && strength ? (
+        <ol className={styles['steps']}>
+          <li>{paint}</li>
+          <li>{strength}</li>
+        </ol>
+      ) : (
+        (paint ?? strength)
+      )}
+      <Typography.Text type="secondary">
+        <Trans>Paint a fresh swatch and take another photo</Trans>
+      </Typography.Text>
+    </>
   );
 }

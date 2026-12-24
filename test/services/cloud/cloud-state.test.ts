@@ -17,9 +17,11 @@
  */
 
 import {
+  type Color,
   type ColorMixture,
   ColorOpacity,
   ColorType,
+  RHO_SIZE,
 } from '@eugene-khyst/artistassistapp-color-mixer';
 import {describe, expect, it} from 'vitest';
 
@@ -37,6 +39,7 @@ import {validateCloudState, validateCustomColorBrandJson} from '@/services/valid
 
 const FIRST_DIGEST = '1'.repeat(64);
 const SECOND_DIGEST = '2'.repeat(64);
+const LAYER_RHO = Float64Array.from({length: RHO_SIZE}, (_, i) => (i + 1) / RHO_SIZE);
 
 function image(digest: string, name: string, date: Date): ImageMetadata {
   return {digest, name, type: 'image/png', date};
@@ -57,7 +60,7 @@ function mixture(id: number, imageFileDigest: string, date: Date): ColorMixture 
     tintRgb: [1, 2, 3],
     consistency: [1, 1],
     layerRgb: [1, 2, 3],
-    layerRho: new Float64Array([0.1, 0.2]),
+    layerRho: LAYER_RHO,
     imageFileDigest,
     date,
   };
@@ -110,7 +113,7 @@ describe('cloud state', () => {
     expect(first.customBrands.map(({id}) => id)).toEqual([1, 2]);
     expect(first.colorSets.map(({id}) => id)).toEqual([1, 2]);
     expect(first.colorMixtures.map(({id}) => id)).toEqual([1, 2]);
-    expect(first.colorMixtures[0]?.layerRho).toEqual([0.1, 0.2]);
+    expect(first.colorMixtures[0]?.layerRho).toEqual([...LAYER_RHO]);
   });
 
   it('changes the hash when serialized content changes', async () => {
@@ -190,6 +193,27 @@ describe('external state validation', () => {
     ).toBeUndefined();
   });
 
+  it.each(['oops', '#1234', 'fffffff', '##fff', '12345g', ''])(
+    'rejects an invalid undertone %j in a custom brand or backup',
+    hex => {
+      const brand = {colors: [{id: 1, name: 'Red', hex: '#f00', undertones: ['FCC', hex]}]};
+
+      expect(validateCustomColorBrandJson(brand)).toBeUndefined();
+      expect(validateCloudState({...EMPTY_CLOUD_STATE, customBrands: [brand]})).toBeUndefined();
+    }
+  );
+
+  it("keeps undertones in a custom brand's JSON", () => {
+    const source = {
+      name: 'Custom',
+      colors: [
+        {id: 1, name: 'Red', hex: '#ff0000', undertones: ['f80', '#Fcc', 'FF8080', '#ffb0b0']},
+      ],
+    };
+
+    expect(validateCustomColorBrandJson(source)).toEqual(source);
+  });
+
   it('accepts a custom brand source without derived reflectance values', () => {
     expect(
       validateCustomColorBrandJson({
@@ -249,6 +273,85 @@ describe('external state validation', () => {
     expect((await serializeAndHashCloudState(parsed!)).hash).toBe(hash);
   });
 
+  describe('saved mixture colors', () => {
+    const color: Color = {
+      brand: 1,
+      id: 1,
+      name: 'Blue',
+      rgb: [40, 60, 160],
+      rho: new Array<number>(RHO_SIZE).fill(0.2),
+      undertones: ['3050C0'],
+    };
+    const k = new Array<number>(RHO_SIZE).fill(0);
+    const s = new Array<number>(RHO_SIZE).fill(1);
+    const stateWithColor = (paint: Color) =>
+      createCloudState({
+        customBrands: [],
+        images: [],
+        colorSets: [],
+        colorMixtures: [
+          {
+            ...mixture(1, FIRST_DIGEST, new Date(0)),
+            parts: [{color: paint, part: 1}],
+            white: paint,
+          },
+        ],
+      });
+
+    it('preserves colors with and without optical coefficients', () => {
+      for (const paint of [color, {...color, k, s}]) {
+        const parsed = parseCloudState(serializeCloudState(stateWithColor(paint)));
+
+        expect(parsed?.colorMixtures[0]?.parts[0]?.color).toEqual(paint);
+        expect(parsed?.colorMixtures[0]?.white).toEqual(paint);
+      }
+    });
+
+    it('preserves the cloud hash of a tint with a marked white', async () => {
+      const state = stateWithColor({...color, isWhite: false});
+      const tint = state.colorMixtures[0]!;
+      tint.white = {
+        brand: 1,
+        id: 2,
+        name: 'Titanium White',
+        rgb: [255, 255, 255],
+        rho: new Array<number>(RHO_SIZE).fill(1),
+        isWhite: true,
+      };
+      tint.whiteFraction = [1, 2];
+
+      const {json, hash} = await serializeAndHashCloudState(state);
+      const parsed = parseCloudState(json);
+
+      expect(parsed?.colorMixtures[0]?.white?.isWhite).toBe(true);
+      expect(parsed?.colorMixtures[0]?.parts[0]?.color.isWhite).toBe(false);
+      expect((await serializeAndHashCloudState(parsed!)).hash).toBe(hash);
+    });
+
+    it('rejects a non-finite layer reflectance', () => {
+      const state = stateWithColor(color);
+      state.colorMixtures[0]!.layerRho = [...color.rho.slice(1), Infinity];
+
+      expect(validateCloudState(state)).toBeUndefined();
+    });
+
+    it.each([
+      ['short reflectance', {rho: color.rho.slice(1)}],
+      ['infinite reflectance', {rho: [...color.rho.slice(1), Infinity]}],
+      ['invalid undertone', {undertones: ['oops']}],
+      ['missing scattering', {k}],
+      ['missing absorption', {s}],
+      ['short absorption', {k: k.slice(1), s}],
+      ['long scattering', {k, s: [...s, 1]}],
+      ['negative absorption', {k: [...k.slice(1), -1], s}],
+      ['zero scattering', {k, s: [...s.slice(1), 0]}],
+      ['infinite absorption', {k: [...k.slice(1), Infinity], s}],
+      ['infinite scattering', {k, s: [...s.slice(1), Infinity]}],
+    ] satisfies [string, Partial<Color>][])('rejects %s', (_, fields) => {
+      expect(validateCloudState(stateWithColor({...color, ...fields}))).toBeUndefined();
+    });
+  });
+
   it('reconstructs derived reflectance without adding it to the cloud source', () => {
     const source = {
       id: 1,
@@ -261,5 +364,20 @@ describe('external state validation', () => {
 
     expect(stored.colors?.[0]?.rho.length).toBeGreaterThan(0);
     expect(toCustomColorBrandSource(stored)).toEqual(source);
+  });
+
+  it("preserves the order of a custom color's undertones on import and export", () => {
+    const undertones = ['FFC0C0', 'FF8080'];
+    const source = {
+      id: 1,
+      type: ColorType.OilPaint,
+      name: 'Custom',
+      colors: [{id: 1, name: 'Red', hex: '#ff0000', undertones}],
+    };
+
+    const stored = fromCustomColorBrandSource(source);
+
+    expect(stored.colors?.[0]?.undertones).toEqual(undertones);
+    expect(toCustomColorBrandSource(stored).colors?.[0]?.undertones).toEqual(undertones);
   });
 });
