@@ -17,6 +17,7 @@
  */
 
 import {Vector} from '@eugene-khyst/artistassistapp-image-processing/math/geometry';
+import {imageToBlob} from '@eugene-khyst/artistassistapp-image-processing/utils/graphics';
 import {afterEach, beforeEach, describe, expect, it, type Mock, vi} from 'vitest';
 import {createStore} from 'zustand/vanilla';
 
@@ -156,6 +157,13 @@ async function loadImage(store: {getState: () => Pick<EditImageSlice, 'setImageF
   );
   await store.getState().setImageFileToEdit(new Blob() as File);
   return {imageToEdit, editedImage};
+}
+
+async function applyRotateClockwise(store: {
+  getState: () => Pick<EditImageSlice, 'editImageOperation'>;
+}): Promise<void> {
+  commandService.apply.mockResolvedValueOnce(createImage());
+  await store.getState().editImageOperation.execute({type: EditImageCommandType.RotateClockwise});
 }
 
 function clearEditorResetActions(): void {
@@ -1141,6 +1149,78 @@ describe('EditImageSlice', () => {
       undoneEditImageHistory: [],
       activeImageEditorKey: undefined,
     });
+  });
+
+  it('has unsaved edits only after an edit', async () => {
+    const store = createEditImageStore();
+    await loadImage(store);
+
+    expect(store.getState().hasUnsavedImageEdits()).toBe(false);
+
+    await applyRotateClockwise(store);
+
+    expect(store.getState().hasUnsavedImageEdits()).toBe(true);
+  });
+
+  it('has no unsaved edits after exporting until the next edit', async () => {
+    const store = createEditImageStore();
+    await loadImage(store);
+    await applyRotateClockwise(store);
+
+    await store.getState().exportEditedImage();
+
+    expect(store.getState().hasUnsavedImageEdits()).toBe(false);
+
+    await applyRotateClockwise(store);
+
+    expect(store.getState().hasUnsavedImageEdits()).toBe(true);
+  });
+
+  it('has unsaved edits after undoing an exported edit until it is redone', async () => {
+    const store = createEditImageStore();
+    await loadImage(store);
+    await applyRotateClockwise(store);
+    await applyRotateClockwise(store);
+    await store.getState().exportEditedImage();
+
+    await store.getState().undoEditImage();
+
+    expect(store.getState().hasUnsavedImageEdits()).toBe(true);
+
+    commandService.apply.mockResolvedValueOnce(createImage());
+    await store.getState().redoEditImage();
+
+    expect(store.getState().hasUnsavedImageEdits()).toBe(false);
+  });
+
+  it('keeps an edit made during an export unsaved', async () => {
+    const store = createEditImageStore();
+    await loadImage(store);
+    await applyRotateClockwise(store);
+    let finishEncoding: (blob: Blob) => void = () => undefined;
+    vi.mocked(imageToBlob).mockReturnValueOnce(
+      new Promise<Blob>(resolve => {
+        finishEncoding = resolve;
+      })
+    );
+
+    const exporting = store.getState().exportEditedImage();
+    await applyRotateClockwise(store);
+    finishEncoding(new Blob());
+    await exporting;
+
+    expect(store.getState().hasUnsavedImageEdits()).toBe(true);
+  });
+
+  it('keeps edits unsaved when an export fails', async () => {
+    const store = createEditImageStore();
+    await loadImage(store);
+    await applyRotateClockwise(store);
+    vi.mocked(imageToBlob).mockRejectedValueOnce(new Error('Encoding failed'));
+
+    await expect(store.getState().exportEditedImage()).rejects.toThrow('Encoding failed');
+
+    expect(store.getState().hasUnsavedImageEdits()).toBe(true);
   });
 
   it('reuses the cached render to undo, replaying only the prefix it no longer has', async () => {

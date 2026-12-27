@@ -29,7 +29,6 @@ import {useEffect, useState} from 'react';
 
 import {ColorSquare} from '@/components/color/chip/ColorSquare';
 import {GradientRect} from '@/components/color/chip/GradientRect';
-import {NotanSquare} from '@/components/color/chip/NotanSquare';
 import {ImageToolbar} from '@/components/image/ImageToolbar';
 import {LoadingIndicator} from '@/components/loading/LoadingIndicator';
 import {TONAL_VALUE_LABELS} from '@/components/messages';
@@ -37,6 +36,7 @@ import {CompareTonalValuesDrawer} from '@/components/tonal-value/CompareTonalVal
 import {useConfirmDiscardImageEdits} from '@/hooks/useConfirmDiscardImageEdits';
 import {useImageActions} from '@/hooks/useImageActions';
 import {useZoomableImageCanvas} from '@/hooks/useZoomableImageCanvas';
+import Notan from '@/icons/notan.svg?react';
 import {NOOP_CANVAS_MODE_SUPPLIER} from '@/services/canvas/mode/canvas-mode';
 import {imageFileToFile} from '@/services/image/image-file';
 import {printImages} from '@/services/print/print';
@@ -143,7 +143,7 @@ export function ImageTonalValues() {
       value: TONAL_IMAGE_VALUES.length + 1,
       label: (
         <Flex align="center" gap="small">
-          <NotanSquare />
+          <Notan />
           {screens[collapseBelow] && <Trans>Notan</Trans>}
         </Flex>
       ),

@@ -26,7 +26,7 @@ export function useConfirmDiscardImageEdits(): () => Promise<boolean> {
   const {modal} = App.useApp();
 
   return useCallback(async (): Promise<boolean> => {
-    if (useAppStore.getState().editImageHistory.length === 0) {
+    if (!useAppStore.getState().hasUnsavedImageEdits()) {
       return true;
     }
     return await modal.confirm({

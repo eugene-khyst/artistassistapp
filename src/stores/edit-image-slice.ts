@@ -121,6 +121,7 @@ export interface EditImageSlice {
   setActiveImageEditorKey: (imageEditorKey: ImageEditorKey | undefined) => Promise<void>;
   setImageFileToEdit: (imageFileToEdit: File | null) => Promise<boolean>;
   hasEditedImageAlpha: () => boolean;
+  hasUnsavedImageEdits: () => boolean;
   exportEditedImage: () => Promise<EditedImageFile | undefined>;
   undoEditImage: () => Promise<void>;
   redoEditImage: () => Promise<void>;
@@ -155,6 +156,7 @@ export const createEditImageSlice: StateCreator<
     id: 0,
     key: undefined,
   };
+  let lastExportedEntry: EditImageHistoryEntry | undefined;
 
   // Outside a transition, restore only a preview, so a failed edit keeps what the user just set.
   const syncActiveImageEditorControls = (isTransition = false): void => {
@@ -543,6 +545,11 @@ export const createEditImageSlice: StateCreator<
       return hasBackgroundRemoved(editImageHistory) || isAlphaMimeType(imageFileToEdit?.type);
     },
 
+    hasUnsavedImageEdits: (): boolean => {
+      const last = get().editImageHistory.at(-1);
+      return !!last && last !== lastExportedEntry;
+    },
+
     exportEditedImage: async (): Promise<EditedImageFile | undefined> => {
       const {imageFileToEdit, editedImage, editImageHistory} = get();
       if (!editedImage) {
@@ -553,9 +560,12 @@ export const createEditImageSlice: StateCreator<
           ? 'image/png'
           : imageFileToEdit?.type || 'image/jpeg',
       };
+      const blob = await imageToBlob(editedImage, {encodeOptions});
+      const filename = getFilename(imageFileToEdit, FILENAME_SUFFIX);
+      lastExportedEntry = editImageHistory.at(-1);
       return {
-        blob: await imageToBlob(editedImage, {encodeOptions}),
-        filename: getFilename(imageFileToEdit, FILENAME_SUFFIX),
+        blob,
+        filename,
       };
     },
 

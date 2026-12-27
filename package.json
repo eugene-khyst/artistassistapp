@@ -1,6 +1,6 @@
 {
   "name": "artistassistapp",
-  "version": "2026.12.24",
+  "version": "2026.12.28",
   "type": "module",
   "scripts": {
     "lingui:extract": "lingui extract --clean",
@@ -24,7 +24,7 @@
   "dependencies": {
     "@ant-design/icons": "^6.3.4",
     "@eugene-khyst/artistassistapp-color-mixer": "^5.0.0",
-    "@eugene-khyst/artistassistapp-image-processing": "^3.0.0",
+    "@eugene-khyst/artistassistapp-image-processing": "^3.0.1",
     "@fontsource/kalam": "^5.3.1",
     "@lingui/core": "^6.13.0",
     "@lingui/react": "^6.13.0",
@@ -93,9 +93,6 @@
     "vite-plugin-pwa": "^2.0.0",
     "vite-plugin-svgr": "^5.2.0",
     "vitest": "^4.1.12"
-  },
-  "overrides": {
-    "@babel/plugin-transform-runtime": "^7.29.0"
   },
   "license": "AGPL-3.0-only",
   "allowScripts": {

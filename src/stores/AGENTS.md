@@ -72,6 +72,8 @@ Invariants that are not obvious from a single slice.
   unconditional.
 - `hasEditedImageAlpha` and `exportEditedImage` answer different questions and must not be merged:
   save preserves the source format, alpha detection covers every alpha-capable type.
+- Call `exportEditedImage` only to save the result: it marks the current edits as saved, so
+  replacing the image no longer asks to discard them.
 - A command's result blob is internal transport — `applyEditImageCommand` decodes it straight back
   and save re-encodes from the bitmap — so pick a practical format per command (PNG for masks, WebP
   `quality: 1` for full-image ML outputs, JPEG where PNG is impractical).
